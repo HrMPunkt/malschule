@@ -50,7 +50,7 @@ const cap=t=>t[0].toUpperCase()+t.slice(1);
 /* gemeinsamer Aufbau: Modell in die linke Ansicht stellen */
 export async function aufstellen(ui,st,name){
   const f=ui.slot('modell');f.replaceChildren(neu('p',{className:'laedt',text:'Das Modell wird aufgestellt …'}));
-  try{const d=await three();D3??=new Buehne(d)}catch{f.replaceChildren(neu('p',{className:'laedt',text:'Das Modell konnte nicht geladen werden. Prüfe die Internetverbindung und öffne die Station erneut.'}));return null}
+  try{const d=await three();D3??=new Buehne(d)}catch{f.replaceChildren(neu('p',{className:'laedt',text:T?'Dieser Browser kann keine 3D-Modelle anzeigen. Öffne die Malschule in Safari auf dem iPad.':'Das Modell konnte nicht geladen werden. Prüfe die Internetverbindung und öffne die Übung noch einmal.'}));return null}
   D3.lade(name);f.replaceChildren(D3.r.domElement,D3.ov);return f;
 }
 export const buehne=()=>D3;

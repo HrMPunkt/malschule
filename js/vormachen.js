@@ -32,8 +32,8 @@ export function vorfuehren(blatt,st,l){
 export function beispiel(ui,blatt,id){
   const B=BEISPIELE[id],S=B.s,M=B.m&&{...MODELLE[B.m],...B};
   return{striche:[],i:0,kontext:'frei',tray:null,laeuft:false,frage:false,offen:false,
-    async start(){this.i=0;this.fest=null;this.vor=null;this.striche=[];this.frage=false;this.tafel();blatt.neu();
-      if(M){const f=await aufstellen(ui,this,B.m);if(!f||blatt.st!==this)return;this.f=f;this.ro=new ResizeObserver(()=>this.zeichne());this.ro.observe(f);buehne().r.domElement.style.cursor='default'}else if(B.bild)ui.bild(`bilder/${B.bild}.webp`);else ui.slot('fenster',B.gross);
+    async start(){this.i=0;this.fehlt=false;this.fest=null;this.vor=null;this.striche=[];this.frage=false;this.tafel();blatt.neu();
+      if(M){const f=await aufstellen(ui,this,B.m);if(blatt.st!==this)return;if(!f){this.fehlt=true;this.tafel();return}this.f=f;this.ro=new ResizeObserver(()=>this.zeichne());this.ro.observe(f);buehne().r.domElement.style.cursor='default'}else if(B.bild)ui.bild(`bilder/${B.bild}.webp`);else ui.slot('fenster',B.gross);
       await new Promise(r=>setTimeout(r,60));if(blatt.st!==this)return;blatt.groesse();this.richte();this.bereit=true;this.spiele()},
     ende(){this.ro?.disconnect();if(this.A)this.A.halt=true;zeiger(blatt);this.frei(this.vor);this.frei(this.fest);this.vor=this.fest=null},
     frei(c){if(c)c.width=c.height=0}, /* gibt den Bildspeicher auf dem iPad sofort zurueck */darf(){return false},strich(){},clip(i){return this.hand?.pfad(i)},
@@ -47,6 +47,7 @@ export function beispiel(ui,blatt,id){
     nochmal(){if(this.vor!==this.fest)this.frei(this.fest);this.fest=this.vor;this.striche=[];blatt.neu();this.spiele()},
     tafel(){const s=S[this.i],n=S.length,T=t=>typeof t==='function'?t(this.hand||{ka:{v:1}}):t;
       if(this.frage)return ui.zeige({titel:'Überlege kurz',text:B.frage,marke:'Antwort',rueck:this.offen?B.antwort:'',knoepfe:[ui.weiter(),!this.offen&&['Antwort zeigen',()=>{this.offen=true;this.tafel()}],['Beispiel von vorn',()=>this.start()]]});
+      if(this.fehlt)return ui.zeige({titel:B.n,text:'Für dieses Beispiel braucht die App ein 3D-Modell, das gerade nicht verfügbar ist.',knoepfe:[ui.weiter()]});
       ui.zeige({titel:`${s.t} (${this.i+1}/${n})`,text:T(s.x),marke:'Warum',rueck:T(s.w),hinweis:this.bereit?'Die App zeichnet diesen Schritt vor.':'Das Beispiel wird vorbereitet.',
         knoepfe:this.laeuft||!this.bereit?[this.laeuft&&['Sofort zeigen',()=>this.A?.schnell()]]:[[this.i<n-1?'Weiter: '+S[this.i+1].t:'Weiter',()=>this.weiter(),1],(!this.i||this.vor)&&['Schritt wiederholen',()=>this.nochmal()],ui.springen('Beispiel überspringen')]})},
     unter(c,W,H){B.unter?.(c,W,H)}
