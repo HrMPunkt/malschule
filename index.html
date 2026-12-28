@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1">
 <title>Malschule</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,8 +13,10 @@
 <link rel="apple-touch-icon" href="symbol-180.png">
 <link rel="icon" href="symbol-180.png">
 <link rel="stylesheet" href="stil.css">
+<script>if("serviceWorker"in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>{window.neueFassung=true;window.neuLaden?.()})</script>
 </head>
 <body>
+<p id="lupe" role="status" hidden>Die Seite ist vergrößert. Zieh zwei Finger zusammen, um sie wieder ganz zu sehen.</p>
 <main id="atelier" class="ansicht">
   <div id="szene">
     <div id="luke"></div>
@@ -27,12 +29,12 @@
     <section id="karte"><p id="k-etappe">Etappe 1, Einheit 1</p><h1 id="k-titel">Die Tasse</h1><button id="k-los" class="haupt">Beginnen</button></section>
   </div>
   <button id="wetter"><b id="w-temp"></b><span id="w-text">Wetter einstellen</span></button>
-  <nav id="leiste"><button id="n-weg">Dein Weg</button><button id="n-ueben">Techniken</button><button id="n-buch">Skizzenbuch</button><button id="n-stift">Stift-Check</button></nav>
+  <nav id="leiste"><button id="n-weg">Dein Weg</button><button id="n-ueben">Techniken</button><button id="n-buch">Skizzenbuch</button><button id="n-stift">Stift-Check</button><button id="n-radio" hidden>Radio</button></nav>
 </main>
 
 <main id="arbeit" class="ansicht" hidden>
   <section id="links">
-    <header><button id="zurueck" aria-label="Zurück ins Atelier">‹ Atelier</button><button id="vorbildknopf" hidden>Vorbild</button><button id="stiftknopf" hidden aria-label="Stift-Check öffnen"><span>Druck</span><s><i id="druck"></i></s></button><ol id="punkte"></ol></header>
+    <header><button id="zurueck" aria-label="Zurück ins Atelier">‹ Atelier</button><button id="vorbildknopf" hidden>Vorbild</button><button id="stiftknopf" hidden aria-label="Stift-Check öffnen"><span>Druck</span><s><i id="druck"></i></s></button><button id="radioknopf" hidden aria-label="Radio öffnen" title="Radio">♪</button><ol id="punkte"></ol></header>
     <div id="fenster"><img id="fensterbild" alt="Blick durch das Atelierfenster"></div>
     <div id="modell" hidden></div>
     <div id="bild" hidden><img id="bild-img" alt="Holzhand zeigt die Haltung"></div>
@@ -45,6 +47,7 @@
 <dialog id="d-weg"><header><h2>Dein Weg</h2><button class="zu" aria-label="Schließen">Schließen</button></header><p>Im Grundkurs lernst du zu messen, Formen aufzubauen, Tonwerte zu sehen und Farben zu mischen. Für jede Einheit brauchst du etwa 20 bis 30 Minuten am iPad und noch einmal so lange auf Papier.</p><p class="legende"><i></i>offen <i class="h"></i>am iPad geübt <i class="v"></i>auch auf Papier <span id="w-stand"></span></p><div id="weg" class="weg"></div><h3 class="gross">Freie Themen</h3><p>Diese Themen kannst du in beliebiger Reihenfolge bearbeiten. Bei jedem steht, welche Etappe du vorher abgeschlossen haben solltest.</p><div id="themen" class="weg"></div></dialog>
 <dialog id="d-ueben"><header><h2>Techniken</h2><button class="zu">Schließen</button></header><p>Hier kannst du einzelne Techniken gezielt üben. Bei jeder steht, wie gut sich die Übung am Bildschirm auf Papier übertragen lässt. Wenn du wenig Zeit hast, beginne mit der ersten Gruppe.</p><div id="kartei"></div><h3>Lösungsbeispiele ansehen</h3><p>Die App zeichnet jedes Beispiel Schritt für Schritt vor und erklärt dir, warum sie so vorgeht. Bei einigen Beispielen ergänzt du danach selbst eine halb fertige Zeichnung.</p><div id="beispiele" class="raster"></div><h3>Motive zum Abzeichnen</h3><div id="motive" class="raster"></div></dialog>
 <dialog id="d-stift"><header><h2>Stift-Check</h2><button class="zu">Schließen</button></header><div id="stiftwerte"></div><h3>Zeichenhand</h3><label class="haken"><input type="checkbox" id="w-links"><span>Ich zeichne mit der linken Hand. Das Blatt erscheint dann links und die Anleitung rechts.</span></label></dialog>
+<dialog id="d-radio"><header><h2>Radio</h2><button class="zu">Schließen</button></header><p>Tippe auf einen Sender. Die Musik läuft weiter, während du zeichnest. Die Lautstärke stellst du mit den Tasten am iPad ein.</p><div class="zeile"><p id="r-status" aria-live="polite"></p><button id="r-aus" class="haupt" hidden>Ausschalten</button></div><div id="sender"></div><p class="klein">Für das Radio brauchst du eine Internetverbindung. Die App verbindet sich erst mit einem Sender, wenn du ihn antippst. Alle Sender sind kostenlos. Sie gehören zu YourClassical (Minnesota Public Radio), Radio Paradise und Stereoscenic.</p></dialog>
 <dialog id="d-vorbild"><header><h2>Vorbild</h2><button class="zu">Schließen</button></header><div id="vorbilder"></div></dialog>
 <dialog id="d-buch"><header><h2>Skizzenbuch</h2><button class="zu">Schließen</button></header><div class="zeile"><button id="foto-knopf" class="haupt">Foto vom Papier hinzufügen</button><span id="b-info"></span></div><div id="blaetter"></div></dialog>
 <dialog id="d-blatt"><header><h2 id="bl-titel"></h2><button class="zu">Schließen</button></header><img id="bl-bild" alt=""><div class="zeile"><button id="bl-weg">Blatt löschen</button></div></dialog>
@@ -58,6 +61,6 @@
 </dialog>
 <input id="foto" type="file" accept="image/*" hidden>
 <script type="module" src="js/app.js"></script>
-<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").then(r=>document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{}))</script>
 </body>
 </html>

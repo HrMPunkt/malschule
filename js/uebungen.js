@@ -49,32 +49,33 @@ const ARTEN={
     werte(p,i,X){let A=X(i[0],i[1]),B=X(i[2],i[3]);const a=p[0];if(hyp(a[0]-B[0],a[1]-B[1])<hyp(a[0]-A[0],a[1]-A[1]))[A,B]=[B,A];const m=misst(p,A,B);
       if(m.start>.35||m.lang<.4||m.lang>1.8)return{nein:'Beginne an einem der beiden Punkte und zieh die Linie in einem Zug bis zum anderen.'};
       if(m.zitter>.008&&m.zpx>1)return{z:m.zitter,k:'zittern',t:'Deine Linie zittert noch. Zieh sie etwas schneller und bewege dabei den ganzen Arm.'};
-      if(m.bogen>.025)return{z:m.zitter,k:'einen Bogen machen',t:'Deine Linie macht einen Bogen. Sie wird gerader, wenn du beim Ziehen auf den Zielpunkt schaust.'};
-      if(m.ziel>.07)return{z:m.zitter,k:'das Ziel verfehlen',t:m.vor>.03?'Die Linie ist gleichmäßig, geht aber über das Ziel hinaus.':m.vor<-.03?'Die Linie ist gleichmäßig, aber etwas zu kurz.':'Die Linie ist gleichmäßig, endet aber knapp neben dem Ziel.'};
+      if(m.bogen>.025)return{z:m.zitter,k:'bogen',t:'Deine Linie macht einen Bogen. Sie wird gerader, wenn du beim Ziehen auf den Zielpunkt schaust.'};
+      if(m.ziel>.07)return{z:m.zitter,k:'ziel',t:m.vor>.03?'Die Linie ist gleichmäßig, geht aber über das Ziel hinaus.':m.vor<-.03?'Die Linie ist gleichmäßig, aber etwas zu kurz.':'Die Linie ist gleichmäßig, endet aber knapp neben dem Ziel.'};
       if(m.druck>.35)return{z:m.zitter,t:'Die Linie ist gerade. Achte jetzt noch darauf, dass der Druck gleich bleibt.'};return{z:m.zitter,t:lob()}},
-    rat:{zittern:'Zieh sie etwas schneller und bewege dabei den ganzen Arm.','einen Bogen machen':'Schau beim Ziehen auf den Zielpunkt.','das Ziel verfehlen':'Bewege den Stift vorher ein paarmal über dem Blatt von Punkt zu Punkt.'}},
+    teil:['Linie','Linien'],rat:{zittern:a=>`${a} zittern noch. Zieh sie etwas schneller und bewege dabei den ganzen Arm.`,bogen:a=>`${a} machen noch einen Bogen. Sie werden gerader, wenn du beim Ziehen auf den Zielpunkt schaust.`,ziel:a=>`${a} enden noch nicht genau am Zielpunkt. Bewege den Stift vorher ein paarmal über dem Blatt von Punkt zu Punkt.`}},
   boegen:{titel:'Bögen aus dem Arm',motive:BOEGEN,text:n=>`Zieh in einem Zug einen Bogen, der durch alle drei Punkte geht. Der kleine Punkt liegt in der Mitte. Nach ${n} Bögen ist das Bild fertig.`,
     punkte:i=>[[i[0],i[1]],[i[2],i[3],1],[i[4],i[5]]],pfad:(c,X,i)=>{c.moveTo(...X(i[0],i[1]));for(let t=1;t<=24;t++)c.lineTo(...X(...bez(i,t/24)))},
     werte(p,i,X){const id=Array.from({length:41},(_,t)=>X(...bez(i,t/40))),a=p[0],b=p[p.length-1],A=id[0],B=id[40],um=hyp(a[0]-B[0],a[1]-B[1])<hyp(a[0]-A[0],a[1]-A[1]),L=id.reduce((s,q,j)=>j?s+hyp(q[0]-id[j-1][0],q[1]-id[j-1][1]):0,0);
       const st=hyp(a[0]-(um?B:A)[0],a[1]-(um?B:A)[1])/L,en=hyp(b[0]-(um?A:B)[0],b[1]-(um?A:B)[1])/L;if(st>.3||en>.4)return{nein:'Beginne an einem der äußeren Punkte und zieh den Bogen durch den kleinen Punkt bis zum anderen Ende.'};
       const ab=id.map(q=>Math.min(...p.map(z=>hyp(z[0]-q[0],z[1]-q[1])))),m=mittel(ab)/L,mi=ab[20]/L;
       let ri=0,w=0;for(let j=6;j<p.length;j+=3){const u=p[j-6],v=p[j-3],q=p[j],k=(v[0]-u[0])*(q[1]-v[1])-(v[1]-u[1])*(q[0]-v[0]);if(Math.abs(k)>6){if(ri&&Math.sign(k)!==ri)w++;ri=Math.sign(k)}}
-      if(w>2)return{k:'unruhig verlaufen',t:'Dein Bogen ist noch unruhig. Er wird glatter, wenn du ihn etwas schneller ziehst.'};
-      if(mi>.07)return{k:'den mittleren Punkt verfehlen',t:'Dein Bogen geht am mittleren Punkt vorbei. Probiere die Bewegung vorher einmal über dem Blatt aus.'};
-      if(m>.05)return{k:'ungleichmäßig krümmen',t:'Dein Bogen ist noch ungleichmäßig gekrümmt. Dreh das iPad so, dass sich dein Arm frei bewegen kann.'};return{t:lob()}},
-    rat:{'unruhig verlaufen':'Sie werden glatter, wenn du sie etwas schneller ziehst.','den mittleren Punkt verfehlen':'Probiere die Bewegung vorher einmal über dem Blatt aus.','ungleichmäßig krümmen':'Dreh das iPad so, dass sich dein Arm frei bewegen kann.'}},
+      if(w>2)return{k:'unruhig',t:'Dein Bogen ist noch unruhig. Er wird glatter, wenn du ihn etwas schneller ziehst.'};
+      if(mi>.07)return{k:'mitte',t:'Dein Bogen geht am mittleren Punkt vorbei. Probiere die Bewegung vorher einmal über dem Blatt aus.'};
+      if(m>.05)return{k:'krumm',t:'Dein Bogen ist noch ungleichmäßig gekrümmt. Dreh das iPad so, dass sich dein Arm frei bewegen kann.'};return{t:lob()}},
+    teil:['Bogen','Bögen'],rat:{unruhig:a=>`${a} sind noch unruhig. Sie werden glatter, wenn du sie etwas schneller ziehst.`,mitte:a=>`${a} gehen noch am mittleren Punkt vorbei. Probiere die Bewegung vorher einmal über dem Blatt aus.`,krumm:a=>`${a} sind noch ungleichmäßig gekrümmt. Dreh das iPad so, dass sich dein Arm frei bewegen kann.`}},
   fluchten:{titel:'Linien in die Tiefe',motive:GASSEN,text:n=>`Kanten, die nach hinten führen, treffen sich in einem Punkt auf Augenhöhe. Er heißt Fluchtpunkt und ist hier als Kreuz markiert. Zieh vom Startpunkt eine Linie in seine Richtung, etwa zwei Drittel weit. Das machst du ${n}-mal.`,
     punkte:i=>[[i[0],i[1]],[...FP,2]],pfad:(c,X,i)=>{c.moveTo(...X(i[0],i[1]));c.lineTo(...X(...FP))},
     werte(p,i,X){const A=X(i[0],i[1]),V=X(...FP),L=hyp(V[0]-A[0],V[1]-A[1]);let a=p[0],b=p[p.length-1];if(hyp(b[0]-A[0],b[1]-A[1])<hyp(a[0]-A[0],a[1]-A[1]))[a,b]=[b,a];const l=hyp(b[0]-a[0],b[1]-a[1]);if(hyp(a[0]-A[0],a[1]-A[1])>.25*L||l<.3*L)return{nein:'Beginne am blauen Startpunkt und zieh die Linie mindestens über ein Drittel des Weges zum Kreuz.'};
-      const w=Math.atan2(b[1]-a[1],b[0]-a[0])-Math.atan2(V[1]-A[1],V[0]-A[0]),g=Math.abs(Math.atan2(Math.sin(w),Math.cos(w)))*GRAD;if(g>4)return{k:'am Fluchtpunkt vorbeilaufen',t:`Deine Linie weicht um ${g.toFixed(0)}° ab. Schau beim Ziehen auf das Kreuz.`};return{t:g<1.5?'Deine Linie führt genau zum Fluchtpunkt.':'Deine Linie führt fast genau zum Fluchtpunkt.'}},
-    rat:{'am Fluchtpunkt vorbeilaufen':'Halte den Stift vorher so über das Blatt, dass er Startpunkt und Fluchtpunkt verbindet.'}},
+      const w=Math.atan2(b[1]-a[1],b[0]-a[0])-Math.atan2(V[1]-A[1],V[0]-A[0]),g=Math.abs(Math.atan2(Math.sin(w),Math.cos(w)))*GRAD;if(g>4)return{k:'vorbei',t:`Deine Linie weicht um ${g.toFixed(0)}° ab. Schau beim Ziehen auf das Kreuz.`};return{t:g<1.5?'Deine Linie führt genau zum Fluchtpunkt.':'Deine Linie führt fast genau zum Fluchtpunkt.'}},
+    teil:['Linie','Linien'],rat:{vorbei:a=>`${a} führen noch am Fluchtpunkt vorbei. Halte den Stift vorher so über das Blatt, dass er Startpunkt und Fluchtpunkt verbindet.`}},
   ellipsen:{titel:'Runde Formen',motive:ELLIPSEN,text:n=>`Zeichne eine runde Form, die alle vier Marken berührt. Du darfst dabei zweimal herumfahren. Nach ${n} Formen ist das Bild fertig.`,
     punkte:i=>[[i[0],i[1]-i[3],1],[i[0]+i[2],i[1],1],[i[0],i[1]+i[3],1],[i[0]-i[2],i[1],1]],pfad:(c,X,i,k)=>{const[x,y]=X(i[0],i[1]);c.ellipse(x,y,i[2]*k,i[3]*k,0,0,6.2832)},
     werte(p,i,X,k){const[x,y]=X(i[0],i[1]),q=p.map(z=>[(z[0]-x)/i[2]/k,(z[1]-y)/i[3]/k]),r=q.map(z=>hyp(...z));let w=0;for(let j=1;j<q.length;j++){let d=Math.atan2(q[j][1],q[j][0])-Math.atan2(q[j-1][1],q[j-1][0]);if(d>Math.PI)d-=6.2832;if(d<-Math.PI)d+=6.2832;w+=d}
       if(Math.abs(w)<4.6||mittel(r)>1.7||mittel(r)<.5)return{nein:'Fahre einmal ganz herum und berühre dabei die vier Marken.'};
-      const m=mittel(r),s=Math.sqrt(mittel(r.map(v=>(v-m)**2)));if(s>.11)return{k:'eckig oder eiförmig werden',t:'Deine Form ist noch etwas eckig. Bewege den Stift gleichmäßig weiter und bremse an den Marken nicht ab.'};if(Math.abs(m-1)>.12)return{k:m>1?'zu groß werden':'zu klein werden',t:m>1?'Deine Form ist etwas zu groß. Die Linie soll genau durch die Marken gehen.':'Deine Form ist etwas zu klein. Die Linie soll genau durch die Marken gehen.'};return{t:lob()}},
-    rat:{'eckig oder eiförmig werden':'Bremse an den Marken nicht ab.','zu groß werden':'Probiere die Bewegung vorher einmal über dem Blatt aus.','zu klein werden':'Probiere die Bewegung vorher einmal über dem Blatt aus.'}}
+      const m=mittel(r),s=Math.sqrt(mittel(r.map(v=>(v-m)**2)));if(s>.11)return{k:'eckig',t:'Deine Form ist noch etwas eckig. Bewege den Stift gleichmäßig weiter und bremse an den Marken nicht ab.'};if(Math.abs(m-1)>.12)return{k:m>1?'gross':'klein',t:m>1?'Deine Form ist etwas zu groß. Die Linie soll genau durch die Marken gehen.':'Deine Form ist etwas zu klein. Die Linie soll genau durch die Marken gehen.'};return{t:lob()}},
+    teil:['Form','Formen'],rat:{eckig:a=>`${a} sind noch etwas eckig. Bewege den Stift gleichmäßig weiter und bremse an den Marken nicht ab.`,gross:a=>`${a} sind noch etwas zu groß. Probiere die Bewegung vorher einmal über dem Blatt aus.`,klein:a=>`${a} sind noch etwas zu klein. Probiere die Bewegung vorher einmal über dem Blatt aus.`}}
 };
+export const saetze=()=>Object.values(ARTEN).flatMap(A=>Object.values(A.rat).map(f=>f(`3 von 8 ${A.teil[1]}`)));
 export function strichfolge(art,ui,blatt){
   const A=ARTEN[art];
   const st={kontext:'strich',striche:[],mess:[],mot:null,fertig:false,al:0,rm:'',werk:'stift',farbe:TINTE,
@@ -86,12 +87,12 @@ export function strichfolge(art,ui,blatt){
     strich(s){const X=this.raum(),e=A.werte(s.p,this.mot.l[this.striche.length],X,this.k);if(e.nein){this.rm=e.nein;this.tafel();blatt.neu();return}
       this.striche.push(s);this.mess.push(e);this.rm=e.t;if(this.striche.length<this.mot.l.length){this.tafel();blatt.neu();return}
       this.fertig=true;const n=this.mess.length,z={};for(const m of this.mess)if(m.k)z[m.k]=(z[m.k]||0)+1;const g=Object.entries(z).sort((a,b)=>b[1]-a[1])[0];
-      this.rm=!g||g[1]<2?'Du hast alle Linien sicher gezeichnet.':`${g[1]} von ${n} Linien ${g[0]} noch. ${A.rat[g[0]]}`;
+      this.rm=!g||g[1]<2?`Du hast ${g?'fast ':''}alle ${A.teil[1]} sicher gezeichnet.`:A.rat[g[0]](`${g[1]===n?'Alle '+n:g[1]+' von '+n} ${A.teil[1]}`);
       const zi=this.mess.map(m=>m.z).filter(v=>v!==undefined);if(zi.length)this.rm+=ui.fortschritt(median(zi));
       this.tafel();const t0=performance.now(),f=t=>{this.al=ruhig?1:cl((t-t0)/1500,0,1);if(blatt.st===this)blatt.neu();if(this.al<1)requestAnimationFrame(f)};this.al=0;requestAnimationFrame(f)},
     tafel(){const n=this.mot.l.length,i=this.striche.length;
       if(this.fertig)return ui.zeige({titel:this.mot.n+'!',text:'Alle Linien hast du selbst gezeichnet. Die App hat nur die Farbe ergänzt.',rueck:this.rm,knoepfe:[ui.weiter(),['Ins Skizzenbuch',b=>ui.ablegen(this.mot.n,b)],['Anderes Motiv',()=>this.start()]]});
-      ui.zeige({titel:A.titel,text:i?`Das ist Linie ${i+1} von ${n}. Errätst du schon, was entsteht?`:A.text(n),rueck:this.rm,hinweis:this.zeigt?'Die App macht dir die Bewegung vor.':'',knoepfe:this.zeigt?[]:[['Vormachen',()=>this.muster()],i&&['Letzten Strich wiederholen',()=>{this.striche.pop();this.mess.pop();this.rm='';this.tafel();blatt.neu()}],ui.springen()]})},
+      ui.zeige({titel:A.titel,text:i?`Jetzt kommt ${A.teil[0]} ${i+1} von ${n}. Errätst du schon, was entsteht?`:A.text(n),rueck:this.rm,hinweis:this.zeigt?'Die App macht dir die Bewegung vor.':'',knoepfe:this.zeigt?[]:[['Vormachen',()=>this.muster()],i&&['Letzte'+(art==='boegen'?'n Bogen':' '+A.teil[0])+' wiederholen',()=>{this.striche.pop();this.mess.pop();this.rm='';this.tafel();blatt.neu()}],ui.springen()]})},
     unter(c){if(!this.fertig)return;const X=this.raum(),k=this.k;
       for(const[f,p,r]of this.mot.f){let pts;if(p===3){const a=this.mot.l[r[0]],b=this.mot.l[r[1]];pts=[...Array.from({length:25},(_,t)=>X(...bez(a,t/24))),...Array.from({length:25},(_,t)=>X(...bez(b,1-t/24)))]}else if(r)pts=kreis(...X(r[0],r[1]),r[2]*k,(r[3]||r[2])*k);else pts=Array.from({length:p.length/2},(_,i)=>X(p[2*i],p[2*i+1]));wasch(c,f,pts,this.al)}},
     ueber(c){const X=this.raum(),k=this.k;if(this.fertig){if(this.mot.plus){c.save();c.globalAlpha=this.al;this.mot.plus(c,X,k);c.restore()}return}

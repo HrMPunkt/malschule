@@ -2,6 +2,7 @@ import {$,cl,neu,wahl,TINTE} from './basis.js';
 import {Blatt} from './blatt.js';
 import {Himmel,WETTER,openMeteo,ortSuchen,sonnenzeiten} from './himmel.js';
 import {strichfolge,tonwerte,verlauf,auge,mischen,frei} from './uebungen.js';
+import {radio,SENDER} from './radio.js';
 import {motiv,ausblick,blind,schnell,buehne} from './motiv.js';
 import {beispiel} from './vormachen.js';
 import {pausen} from './pausen.js';
@@ -22,6 +23,7 @@ let wz='HB',topf=FARBEN[1][1];
 function nimm(w){wz=w;const g={H:0,HB:1,'4B':2};blatt.werk=w in g||w==='bunt'?'stift':w;blatt.haerte=g[w]??1;blatt.farbe=MALT.includes(w)?topf:TINTE}
 const figur=(bild,titel,text)=>neu('figure',{},neu('img',{src:bild,alt:titel}),neu('figcaption',{},neu('b',{text:titel}),text));
 const vorbild=u=>{const[t,k,j,o,s]=KUNST[u.kunst],l=[figur(`bilder/kunst/${u.kunst}.webp`,'Vorbild: '+t,neu('span',{text:`${k}, ${j}. ${o}. ${s}`}))];if(PROBEN.includes(u.id))l.unshift(figur(`bilder/probe/${u.id}.webp`,'So kann dein Blatt aussehen',neu('span',{text:'Dieses Beispiel hat das Programm mit denselben Werkzeugen gezeichnet. Dein Blatt darf ganz anders aussehen.'})));return l};
+const NAECHSTER=k=>({frei:'Frei zeichnen',papier:'Auf Papier üben',beispiel:'Beispiel ansehen',ergaenzen:'Zeichnung ergänzen',haltung:'Haltung üben',mischen:'Farben mischen',schnell:'Schnellskizzen',aquarell:'Aquarelltechniken'})[k]||SCHRITTNAME[k];
 const ui={
   nach:()=>schritt(1),fertig:()=>{if(lauf?.einheit&&sp.papier[lauf.einheit.id])lauf.geschafft=true;schritt(1)},
   bild(b,alt='Holzhand zeigt die Haltung'){ui.slot('bild');$('bild').classList.toggle('ganz',/kunst/.test(b));$('bild-img').alt=alt;$('bild-img').src=b},
@@ -29,11 +31,11 @@ const ui={
   papierblatt(u,q){const t=$('tafel');t.hidden=!u;t.className='karteikarte';if(!u)return t.replaceChildren();const p=u.papier;t.replaceChildren(neu('h2',{text:'Deine Aufgabe auf Papier'}),neu('p',{text:p.t}),neu('h3',{text:'Material'}),neu('p',{text:p.m}),neu('h3',{text:'So prüfst du das Ergebnis selbst'}),...p.p.map((x,i)=>neu('label',{className:'haken'},neu('input',{type:'checkbox',id:'p'+i}),neu('span',{text:x}))),neu('h3',{text:'Was auf Papier anders ist'}),neu('p',{text:p.a}))},
   foto(f){fotoMelder=f;$('foto').click()},
   zeige({titel,text,rueck='',marke='',liste=[],zusatz=[],knoepfe=[],zuerst=false,hinweis=''}){$('zusatz').style.order=zuerst?'0':'1';
-    $('titel').textContent=titel;$('text').textContent=text;const r=$('rueck');r.textContent=rueck;r.dataset.marke=marke||'Ergebnis';r.className=marke?'vorher':'';$('liste').replaceChildren(...liste.map(t=>neu('li',{text:t})));$('zusatz').replaceChildren(...zusatz);
+    const eng=t=>t.replace(/(\d) (?=[%×])/g,'$1\u00a0');$('titel').textContent=titel;$('text').textContent=eng(text);const r=$('rueck');r.textContent=eng(rueck);r.dataset.marke=marke||'Ergebnis';r.className=marke?'vorher':'';$('liste').replaceChildren(...liste.map(t=>neu('li',{text:t})));$('zusatz').replaceChildren(...zusatz);
     const K=knoepfe.filter(Boolean).map(([t,f,h],i)=>{const z={'Rückgängig':'↶','Schritt wiederholen':'↻'}[t],b=neu('button',{id:'k'+i,text:z||t,ariaLabel:t,title:z?t:'',className:h?'haupt':z?'undo':/berspringen$|^Sofort zeigen$/.test(t)?'leise':''});b.onclick=()=>f(b);return b}),da=K.some(b=>b.className==='haupt'),oben=b=>/haupt|undo/.test(b.className)||!da&&b.className==='leise';
     $('knoepfe').replaceChildren(...K.filter(b=>!oben(b)));$('los').replaceChildren(...K.filter(b=>b.className==='undo'),...(da?K.filter(b=>b.className==='haupt'):[neu('span',{text:hinweis||'Hier geht es weiter, sobald du die Übung gemacht hast.'}),...K.filter(b=>b.className==='leise')]));kasten();mehr();
   },
-  weiter(vor,t){const letzt=lauf.i===lauf.plan.length-1;return[t||(lauf.einheit?(letzt?'Einheit abschließen':'Weiter: '+SCHRITTNAME[lauf.plan[lauf.i+1][0]]):letzt?'Zurück ins Atelier':'Weiter: '+(MODELLE[lauf.plan[lauf.i+1][1]]?.n||SCHRITTNAME[lauf.plan[lauf.i+1][0]])),async()=>{const l=lauf,b=vor?await vor():null;if(lauf!==l)return;if(b)l.bild=b;if(l.i===kern(l.plan)||['motiv','ausblick'].includes(l.plan[l.i][0]))l.geschafft=true;schritt(1)},1]},
+  weiter(vor,t){const letzt=lauf.i===lauf.plan.length-1;return[t||(lauf.einheit?(letzt?'Einheit abschließen':'Weiter: '+NAECHSTER(lauf.plan[lauf.i+1][0])):letzt?'Zurück ins Atelier':'Weiter: '+(MODELLE[lauf.plan[lauf.i+1][1]]?.n||NAECHSTER(lauf.plan[lauf.i+1][0]))),async()=>{const l=lauf,b=vor?await vor():null;if(lauf!==l)return;if(b)l.bild=b;if(l.i===kern(l.plan)||['motiv','ausblick'].includes(l.plan[l.i][0]))l.geschafft=true;schritt(1)},1]},
   springen(t='Überspringen'){return lauf.i<lauf.plan.length-1&&[t,()=>schritt(1)]},
   async ablegen(name,b){if(b){b.disabled=true;b.textContent='Wird gespeichert …'}try{const r=await blattNeu(name,blatt.jpeg(ortArt()==='claude'?1200:640));arbeit.setze(null);if(b)b.textContent='Gespeichert';return r}catch(e){console.warn(e);const t='Der Speicher ist voll. Lösche im Skizzenbuch ein älteres Blatt.';if(b){b.disabled=false;b.textContent=t}else{$('rueck').textContent=t;$('rueck').dataset.marke='Hinweis'}return null}},
   fortschritt(z){const e=sp.verlauf.find(v=>v.z);sp.verlauf.push({d:Date.now(),z});sichere();if(!e)return'';const p=Math.round((1-z/e.z)*100);return p>=5?` Deine Striche sind ${p} % gleichmäßiger als beim ersten Mal.`:p<=-5?' Heute sind die Striche ungleichmäßiger als beim ersten Mal. Solche Schwankungen sind normal.':' Deine Striche sind so gleichmäßig wie beim ersten Mal.'},
@@ -106,7 +108,12 @@ async function abschluss(){
     $('f-text').textContent=u.bild&&b?'Dein Bild hängt ab jetzt im Atelier an der Wand.':b?'Du findest das Blatt in deinem Skizzenbuch.':'';const da=sp.papier[u.id];$('f-papier').textContent=da?'Du hast auch auf Papier geübt. Damit ist die Einheit vollständig.':'Die Aufgabe auf Papier ist noch offen. Du findest sie unter „Dein Weg“, wenn du diese Einheit noch einmal öffnest.';$('f-text').hidden=!$('f-text').textContent;insAtelier();$('d-fertig').showModal();return}
   insAtelier();
 }
-function insAtelier(){st?.ende?.();st=null;lauf=null;blatt.st=null;blatt.akt=null;himmel.halt=false;clearTimeout(merkUhr);$('arbeit').hidden=true;$('atelier').hidden=false;himmel.haenge($('luke'),.13);atelier();szene()}
+function insAtelier(){if(window.neueFassung&&!radio.sender){sichere(true);setTimeout(()=>{if(!lauf)location.reload()},500)}st?.ende?.();st=null;lauf=null;blatt.st=null;blatt.akt=null;himmel.halt=false;clearTimeout(merkUhr);$('arbeit').hidden=true;$('atelier').hidden=false;himmel.haenge($('luke'),.13);atelier();szene()}
+/* Radio */
+$('sender').replaceChildren(...SENDER.map(([g,l])=>neu('section',{},neu('h3',{text:g}),neu('div',{className:'karten'},...l.map(([id,n,t,k,v])=>neu('button',{id:'r-'+id,onclick:()=>radio.sender?.[0]===id?radio.aus():radio.starte(id)},neu('b',{text:n}),neu('span',{text:t}),neu('em',{text:`${k}, ${v}`})))))));
+radio.beiAenderung(()=>{const s=radio.sender,z=radio.zustand;$('r-status').textContent=z==='laeuft'?`Du hörst „${s[1]}“.`:z==='verbindet'?`Die Verbindung zu „${s[1]}“ wird aufgebaut …`:z==='fehler'?'Der Sender antwortet nicht. Prüfe die Internetverbindung oder wähle einen anderen Sender.':'';
+  $('r-aus').hidden=$('radioknopf').hidden=!s||z==='fehler';$('arbeit').classList.toggle('mitradio',!$('radioknopf').hidden);$('n-radio').textContent=s&&z!=='fehler'?'♪ Radio':'Radio';for(const b of $('sender').querySelectorAll('button'))b.setAttribute('aria-pressed',String(z!=='fehler'&&b.id==='r-'+s?.[0]))});
+$('r-aus').onclick=()=>radio.aus();$('n-radio').hidden=!!window.claude;$('n-radio').onclick=$('radioknopf').onclick=()=>$('d-radio').showModal();
 $('zurueck').onclick=()=>{merke();insAtelier();sichere(true)};$('f-weiter').onclick=()=>$('d-fertig').close();
 
 /* ---------- Atelier ---------- */
@@ -118,7 +125,11 @@ function atelier(){
   $('rahmen').replaceChildren(...ETAPPEN.map((e,i)=>{const b=sp.blaetter.find(x=>x.id===sp.bilder[i+1]),k=neu('button',{id:'r'+i,className:b?'voll':'',ariaLabel:`Etappenbild ${i+1}: ${e.n}`,onclick:()=>b?zeigeBlatt(b):weg()});k.style.left=[72.69,86.93][i%2]+'%';k.style.top=[16.24,30.83][i>>1]+'%';if(b)k.append(neu('img',{src:src(b),alt:''}));else k.textContent=`Etappe ${i+1}`;return k}));
 }
 function szene(){const w=innerWidth,h=innerHeight,s=Math.max(w/1600,h/1200),B=1600*s,H=1200*s,f=w<621?.42:w<h?.65:.5,e=$('szene').style;e.width=B+'px';e.height=H+'px';e.left=cl(w/2-f*B,w-B,0)+'px';e.top=cl(h/2-.47*H,h-H,0)+'px'}
-addEventListener('resize',szene);addEventListener('gesturestart',e=>e.preventDefault());
+addEventListener('resize',szene);
+/* Vergroessern verhindern. Ist die Seite doch vergroessert, bleibt das Verkleinern mit zwei Fingern erlaubt. */
+const vv=window.visualViewport,gross=()=>!!vv&&vv.scale>1.03;for(const t of['gesturestart','gesturechange'])addEventListener(t,e=>{if(!gross())e.preventDefault()},{passive:false});
+if(vv){const f=()=>{const g=gross();document.documentElement.classList.toggle('lupe',g);const l=$('lupe');l.hidden=!g;if(g){l.style.left=vv.offsetLeft+vv.width/2+'px';l.style.top=vv.offsetTop+12/vv.scale+'px';l.style.transform=`translateX(-50%) scale(${1/vv.scale})`}};vv.addEventListener('resize',f);vv.addEventListener('scroll',f);f()}
+
 let raumJetzt='';
 himmel.beiLage=()=>{const l=himmel.licht();for(const k of['weich','sonne','abend','nacht'])$('arbeit').classList.toggle(k,k===l);wetterText();if(l===raumJetzt)return;raumJetzt=l;
   const a=$('raumA'),b=$('raumB'),n=a.classList.contains('an')?b:a,v=n===a?b:a;n.onload=()=>{n.classList.add('an');setTimeout(()=>v.classList.remove('an'),v.src?900:0)};n.src=`bilder/raum_${l}.webp`;$('fensterbild').src=`bilder/fenster_${l}.webp`};
@@ -127,7 +138,7 @@ let blaseUhr=0;$('katze').onclick=()=>{const b=$('blase');b.textContent=wahl(KAT
 /* ---------- Dialoge ---------- */
 for(const d of document.querySelectorAll('dialog')){d.querySelector('.zu')?.addEventListener('click',()=>d.close());d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}})}
 function weg(){const n=naechste(),S=(e,titel,sub)=>{const s=neu('section',{},neu('h3',{text:titel}),...(sub?[neu('small',{text:sub})]:[]),...e.u.map(q=>{const u=EINHEITEN.find(x=>x.id===q.id),da=sp.done[u.id],pa=sp.papier[u.id];return neu('button',{id:'u-'+u.id,className:(pa&&da?'voll ':da||pa?'halb ':'')+(u===n?'naechst':''),onclick:()=>starte(u,null,da&&!pa?{i:u.a.length+1,g:1}:null)},neu('i'),neu('b',{text:u.t}),neu('span',{text:da&&!pa?'Die Aufgabe auf Papier ist noch offen.':(u.k||u.idee)+(u.nach?` (${u.nach})`:'')}))}));s.style.setProperty('--c',e.f);return s};
-  $('weg').replaceChildren(...ETAPPEN.map((e,i)=>S(e,`${i+1}. ${e.n}`)));$('themen').replaceChildren(...THEMEN.map(e=>S(e,e.n,e.nach)));$('w-stand').textContent=`Du hast ${GRUND.filter(u=>sp.done[u.id]).length} von ${GRUND.length} Einheiten am iPad geübt und ${GRUND.filter(u=>sp.papier[u.id]).length} auch auf Papier.`;$('d-weg').showModal()}
+  $('weg').replaceChildren(...ETAPPEN.map((e,i)=>S(e,`${i+1}. ${e.n}`)));$('themen').replaceChildren(...THEMEN.map(e=>S(e,e.n,e.nach)));$('w-stand').textContent=`Du hast ${GRUND.filter(u=>sp.done[u.id]).length} von ${GRUND.length} Einheiten am iPad geübt, davon ${GRUND.filter(u=>sp.papier[u.id]).length||'noch keine'} auch auf Papier.`;$('d-weg').showModal()}
 const UEB=['Geht nur auf Papier','Am besten auf Papier üben','Teilweise auf Papier übertragbar','Vollständig auf Papier übertragbar'];
 function ueben(){$('kartei').replaceChildren(...KARTEI.map(([g,l])=>neu('section',{},neu('h3',{text:g}),neu('div',{className:'karten'},...l.map(([n,x,v,p])=>{const k=neu(p?'button':'div',{className:'kk v'+v,...(p?{onclick:()=>starte(null,p)}:{})},neu('b',{text:n}),neu('span',{text:x}),neu('em',{text:UEB[v]}));return k})))));
   $('beispiele').replaceChildren(...Object.entries(BEISPIELE).map(([k,b])=>neu('button',{id:'bsp-'+k,text:b.n,onclick:()=>starte(null,[['beispiel',k],...(ERGAENZEN[k]?[['ergaenzen',b.m,k,{stuhl:'luecken',kistelicht:'schatten'}[k]||'kontur']]:[])])})));$('motive').replaceChildren(...Object.entries(MODELLE).map(([k,m])=>neu('button',{id:'m-'+k,text:m.n,onclick:()=>starte(null,[['motiv',k,'rahmen','kontur','schatten','farbe']])})));$('d-ueben').showModal()}
@@ -179,3 +190,6 @@ if(window.claude?.hot)window.claude.hot.ready?window.claude.hot.ready(fort):fort
 verbinden().then(da=>{if(da){anwenden();if(!lauf)atelier()}auto()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){merke();sichere(true)}else{himmel.lage();auto()}});
 if(window.__pruefen)Object.assign(window.__pruefen,{buehne,ablauf:{abschluss},wacht,nimm,topf:f=>{topf=f},kasten,sp,schritt,blatt,himmel,starte,EINHEITEN,station:()=>st,lauf:()=>lauf});
+
+/* Neue Fassung: Sie laedt im Hintergrund und gilt ab dem naechsten Besuch im Atelier. Eine laufende Uebung wird nicht unterbrochen. */
+window.neuLaden=()=>{if(!lauf&&!radio.sender&&!document.querySelector('dialog[open]'))location.reload()};if(window.neueFassung)window.neuLaden();
