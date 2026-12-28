@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Malschule</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Malschule">
+<meta name="theme-color" content="#fbf8f2">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+<link rel="apple-touch-icon" href="symbol-180.png">
+<link rel="icon" href="symbol-180.png">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<main id="atelier" class="ansicht">
+  <div id="szene">
+    <div id="luke"></div>
+    <img class="raum" id="raumA" alt=""><img class="raum" id="raumB" alt="">
+    <div id="rahmen"></div>
+    <button id="regal" class="fleck" aria-label="Techniken"></button>
+    <button id="buchfleck" class="fleck" aria-label="Skizzenbuch"></button>
+    <button id="katze" class="fleck" aria-label="Katze auf der Fensterbank"></button>
+    <p id="blase" hidden></p>
+    <section id="karte"><p id="k-etappe">Etappe 1, Einheit 1</p><h1 id="k-titel">Die Tasse</h1><button id="k-los" class="haupt">Beginnen</button></section>
+  </div>
+  <button id="wetter"><b id="w-temp"></b><span id="w-text">Wetter einstellen</span></button>
+  <nav id="leiste"><button id="n-weg">Dein Weg</button><button id="n-ueben">Techniken</button><button id="n-buch">Skizzenbuch</button><button id="n-stift">Stift-Check</button></nav>
+</main>
+
+<main id="arbeit" class="ansicht" hidden>
+  <section id="links">
+    <header><button id="zurueck" aria-label="Zurück ins Atelier">‹ Atelier</button><button id="vorbildknopf" hidden>Vorbild</button><button id="stiftknopf" hidden aria-label="Stift-Check öffnen"><span>Druck</span><s><i id="druck"></i></s></button><ol id="punkte"></ol></header>
+    <div id="fenster"><img id="fensterbild" alt="Blick durch das Atelierfenster"></div>
+    <div id="modell" hidden></div>
+    <div id="bild" hidden><img id="bild-img" alt="Holzhand zeigt die Haltung"></div>
+    <div id="zettel"><div id="inhalt"><h2 id="titel"></h2><p id="text"></p><ol id="liste"></ol><p id="rueck" aria-live="polite"></p><div id="zusatz"></div><div id="knoepfe"></div></div><div id="los"></div></div>
+  </section>
+  <div class="papier"><canvas id="blatt" aria-label="Zeichenblatt"></canvas><div id="tafel" hidden></div><p id="hinweis" role="status" hidden></p></div>
+  <div id="kasten" hidden></div>
+</main>
+
+<dialog id="d-weg"><header><h2>Dein Weg</h2><button class="zu" aria-label="Schließen">Schließen</button></header><p>Der Grundkurs umfasst messen, konstruieren, Tonwerte sehen und Farben mischen. Eine Einheit dauert 20 bis 30 Minuten am iPad und ebenso lange auf Papier.</p><p class="legende"><i></i>offen <i class="h"></i>am iPad geübt <i class="v"></i>auch auf Papier <span id="w-stand"></span></p><div id="weg" class="weg"></div><h3 class="gross">Freie Themen</h3><p>Die Reihenfolge ist frei. Jedes Thema setzt nur die angegebene Etappe voraus.</p><div id="themen" class="weg"></div></dialog>
+<dialog id="d-ueben"><header><h2>Techniken</h2><button class="zu">Schließen</button></header><p>Zu jeder Technik steht, wie weit sich die Übung am Bildschirm auf Papier übertragen lässt. Beginne bei wenig Zeit mit der ersten Gruppe, auf ihr bauen die anderen auf.</p><div id="kartei"></div><h3>Motive zum Abzeichnen</h3><div id="motive" class="raster"></div></dialog>
+<dialog id="d-stift"><header><h2>Stift-Check</h2><button class="zu">Schließen</button></header><div id="stiftwerte"></div><h3>Zeichenhand</h3><label class="haken"><input type="checkbox" id="w-links"><span>Ich zeichne mit links. Das Blatt liegt dann auf der linken Seite.</span></label></dialog>
+<dialog id="d-vorbild"><header><h2>Vorbild</h2><button class="zu">Schließen</button></header><div id="vorbilder"></div></dialog>
+<dialog id="d-buch"><header><h2>Skizzenbuch</h2><button class="zu">Schließen</button></header><div class="zeile"><button id="foto-knopf" class="haupt">Foto vom Papier hinzufügen</button><span id="b-info"></span></div><div id="blaetter"></div></dialog>
+<dialog id="d-blatt"><header><h2 id="bl-titel"></h2><button class="zu">Schließen</button></header><img id="bl-bild" alt=""><div class="zeile"><button id="bl-weg">Blatt löschen</button></div></dialog>
+<dialog id="d-fertig"><h2 id="f-titel"></h2><img id="f-bild" alt=""><p id="f-text"></p><p id="f-papier"></p><div class="zeile"><button id="f-weiter" class="haupt">Zurück ins Atelier</button></div></dialog>
+<dialog id="d-wetter"><header><h2>Wetter vor dem Fenster</h2><button class="zu">Schließen</button></header>
+  <form id="w-form"><label for="w-ort">Dein Ort</label><div class="zeile"><input id="w-ort" type="text" autocomplete="address-level2" placeholder="z. B. Berlin" enterkeyhint="done"><button class="haupt" id="w-holen">Wetter holen</button><button type="button" id="w-hier" hidden>Standort verwenden</button></div></form>
+  <p id="w-status" aria-live="polite"></p>
+  <label class="haken"><input type="checkbox" id="w-auto"><span>Beim Öffnen automatisch aktualisieren</span></label>
+  <h3>Oder selbst wählen</h3><div id="w-wahl" class="zeile"></div>
+  <label class="regler" for="w-zeit">Tageszeit ansehen: <b id="w-uhr">jetzt</b><input id="w-zeit" type="range" min="0" max="1425" step="15"></label><button id="w-jetzt" type="button">Zurück zu jetzt</button>
+</dialog>
+<input id="foto" type="file" accept="image/*" hidden>
+<script type="module" src="js/app.js"></script>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>

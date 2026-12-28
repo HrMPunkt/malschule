@@ -1,0 +1,139 @@
+@font-face{font-family:Gabarito;src:url(schrift/gabarito.woff2) format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:'Nunito Sans';src:url(schrift/nunito-sans.woff2) format('woff2');font-weight:200 1000;font-display:swap}
+/* Helles Atelier: Weiss, Salbei wie der Fensterrahmen, Ultramarin als Akzent, Holz */
+:root{color-scheme:light;--ink:#2b2d42;--leise:#5d6079;--papier:#fffefa;--salbei:#dfeade;--salbei2:#b9cdbd;--akz:#2f55c8;--rot:#e0452f;--schatten:0 2px 10px rgba(96,72,38,.18)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;touch-action:manipulation}#arbeit{touch-action:none}#inhalt,#kasten{touch-action:pan-y}
+body{margin:0;background:#fbf8f2;color:var(--ink);font:16px/1.45 "Nunito Sans",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+h1,h2,h3{font-family:Gabarito,system-ui,sans-serif;line-height:1.08;margin:0;font-weight:700;text-wrap:balance}
+p{margin:0}
+button{font:600 16px/1.2 "Nunito Sans",system-ui,sans-serif;color:inherit;background:var(--salbei);border:0;border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer;touch-action:manipulation}
+button.haupt{background:var(--akz);color:#fff}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--akz);outline-offset:2px}
+.ansicht{position:fixed;inset:0;overflow:hidden}
+.zeile{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---- Atelier ---- */
+#szene{position:absolute}
+#szene>*{position:absolute}
+#luke{left:19%;top:3.5%;width:42.5%;height:61%;overflow:hidden;background:#cfe3f2}
+.himmel{position:absolute;inset:0;width:100%;height:100%;display:block}
+.raum{inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity 1.6s;-webkit-user-drag:none}
+.raum.an{opacity:1}
+#rahmen{inset:0;pointer-events:none}
+#rahmen button{position:absolute;width:10.9%;height:10.6%;transform:translate(-50%,-50%);pointer-events:auto;padding:0;border-radius:2px;background:none;min-height:0;overflow:hidden;font-size:15px;color:var(--leise)}
+#rahmen button.voll{background:#fff}
+#rahmen img{width:100%;height:100%;object-fit:cover;display:block}
+.fleck{background:none;border-radius:14px;min-height:0;padding:0}
+#regal{left:3%;top:20%;width:12.5%;height:60%}
+#buchfleck{left:11.3%;top:71%;width:21%;height:13.5%}
+#katze{left:36.5%;top:57%;width:10%;height:7.5%}
+#blase{left:33%;top:45.5%;width:24%;min-width:230px;transform:translateY(-30%);background:var(--papier);border-radius:16px;padding:12px 16px;font-weight:600;box-shadow:var(--schatten);z-index:3}
+#blase::after{content:"";position:absolute;left:46%;bottom:-9px;border:10px solid transparent;border-top-color:var(--papier);border-bottom:0}
+#karte{left:68.9%;top:48.6%;width:25.4%;height:24.6%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:clamp(5px,1vh,12px);padding:4px 10px}
+#karte h1{font-size:clamp(23px,2.9vw,38px)}
+#karte p{font-weight:600;color:var(--leise)}
+#wetter{position:absolute;right:14px;top:12px;background:rgba(255,254,250,.92);box-shadow:var(--schatten);display:flex;gap:9px;align-items:baseline;padding:11px 16px}
+#wetter b{font:700 20px/1 Gabarito,system-ui,sans-serif}#wetter b:empty{display:none}
+#leiste{position:absolute;left:14px;bottom:14px;display:flex;gap:8px}
+#leiste button{background:rgba(255,254,250,.95);box-shadow:var(--schatten);min-height:48px;padding-inline:18px}
+@media(max-width:620px){#karte{position:fixed;left:14px;right:14px;top:auto;bottom:78px;width:auto;height:auto;background:var(--papier);border-radius:16px;padding:16px;box-shadow:var(--schatten)}#leiste{right:14px;gap:6px}#leiste button{flex:1;padding-inline:6px;font-size:14px}}
+
+/* ---- Arbeitsplatz ---- */
+#arbeit{--l:300px;display:grid;grid-template-columns:var(--l) minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr);gap:14px;padding:12px;background:#f3e3c8 url(bilder/tisch.jpg) center/cover;transition:background-color 1s;background-blend-mode:multiply}
+#arbeit.modell{--l:clamp(290px,34vw,430px)}#arbeit.gross{--l:clamp(290px,38vw,500px)}
+#arbeit.abend{background-color:#fff3e4}#arbeit.nacht{background-color:#fff1dc}#arbeit.sonne,#arbeit.weich{background-color:#fff}
+#arbeit.linkshand{direction:rtl}#arbeit.linkshand>*{direction:ltr}
+#links{display:flex;flex-direction:column;gap:10px;height:100%;min-height:0}
+#links header{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+#zurueck{background:var(--papier);box-shadow:var(--schatten);flex:none}
+#vorbildknopf{background:var(--papier);box-shadow:var(--schatten)}
+#stiftknopf{background:var(--papier);box-shadow:var(--schatten);display:grid;gap:4px;padding:6px 12px;font-size:15px;flex:1 1 74px;text-align:left}#stiftknopf s{display:block;height:8px;border-radius:4px;background:#e6e9e2;overflow:hidden;text-decoration:none}
+#druck{display:block;height:100%;width:100%;transform-origin:0 0;transform:scaleX(.02);background:var(--akz)}#druck.viel{background:var(--rot)}
+#punkte{display:flex;gap:5px;list-style:none;margin:0;padding:0;flex:1 0 100%}#punkte:empty{display:none}
+#punkte li{flex:1 1 30px}#punkte li.jetzt{flex:3 1 104px}
+#punkte button{display:block;width:100%;min-height:44px;margin-bottom:-12px;padding:3px 0 14px;background:none;border-radius:0;border-top:6px solid rgba(255,254,250,.9);font-size:15px;color:#4c4f66;text-align:left;white-space:nowrap}
+#punkte li.da button{border-color:var(--salbei2)}#punkte li.jetzt button{border-color:var(--akz);color:var(--ink);font-weight:700}
+#fenster,#modell,#bild{position:relative;flex:none;border-radius:8px;overflow:hidden;box-shadow:var(--schatten)}
+#fenster{aspect-ratio:960/690;background:#cfe3f2}
+#fensterbild{position:absolute;left:0;top:0;width:100%;display:block;pointer-events:none}
+#bild{aspect-ratio:4/3;background:#dcdfe2}#bild img{width:100%;height:100%;object-fit:cover;display:block}
+#modell{height:min(43vh,calc(var(--l)*1.02));background:linear-gradient(#f7f9fd,#eceff6 62%,#f6efe2 62.2%,#fbf6ec)}
+#modell canvas{position:absolute;inset:0;width:100%!important;height:100%!important;touch-action:none;cursor:grab}
+#modell .hilfslinien{pointer-events:none}
+.laedt{position:absolute;inset:auto 14px 14px}
+#zettel{background:var(--papier);border-radius:8px;box-shadow:var(--schatten);display:flex;flex-direction:column;overflow:hidden;min-height:0;flex:0 1 auto}
+#inhalt{padding:13px 16px 10px;display:flex;flex-direction:column;gap:9px;overflow:auto;-webkit-overflow-scrolling:touch;min-height:0;flex:0 1 auto}#inhalt>*{flex:none}
+#los{flex:none;display:flex;gap:8px;align-items:center;padding:4px 16px 12px;transition:box-shadow .2s}#zettel.mehr #los{padding-top:9px;box-shadow:0 -9px 14px -7px rgba(96,72,38,.32)}
+#los .haupt{flex:1}#los .undo{font-size:23px;line-height:1;width:52px;padding:0}#los span{flex:1;font-size:15px;line-height:1.3;color:var(--leise)}
+#titel{font-size:24px;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+#rueck{font-weight:600;background:var(--salbei);border-radius:10px;padding:9px 12px}#rueck.vorher{background:#eef1fb}#rueck::before{content:attr(data-marke) ": ";font-weight:700;color:#2c5b3c}#rueck.vorher::before{color:var(--akz)}
+#liste{margin:0;padding-left:22px;display:grid;gap:4px}#liste:empty{display:none}#rueck:empty{display:none}
+#zusatz:empty,#knoepfe:empty{display:none}
+#zusatz{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#zusatz>*{flex:1 1 100%}#zusatz>.regler{flex:1 1 150px;grid-template-columns:auto 1fr;gap:8px;align-items:center;font-size:15px}#zusatz>.regler~button{flex:none;font-size:15px;padding:6px 11px}#text:empty{display:none}#knoepfe{display:flex;flex-wrap:wrap;gap:8px}#knoepfe button{font-size:15px;padding:6px 12px}#zettel .leise{font-size:15px;background:none;text-decoration:underline;text-underline-offset:3px;padding-inline:4px}
+.regler{display:grid;font-weight:600}input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--akz)}
+[aria-pressed=true]{outline:3px solid var(--akz);outline-offset:-2px}
+.papier{position:relative;background:#fff;border-radius:3px;overflow:hidden;box-shadow:0 1px 2px rgba(96,72,38,.35),0 10px 26px rgba(96,72,38,.26)}
+.papier canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+#kasten{align-self:center;background:#fdfdfb;border-radius:12px;box-shadow:var(--schatten);padding:8px;display:grid;grid-template-columns:44px 44px;gap:6px;max-height:100%;overflow:auto}
+#kasten .werk{grid-column:1/-1;font-size:15px;line-height:1.1;padding:4px 3px}
+#kasten .napf{width:44px;padding:0;border-radius:9px;background:var(--c);box-shadow:inset 0 -4px 6px rgba(0,0,0,.16),inset 0 3px 5px rgba(255,255,255,.35)}
+#kasten.schmal{grid-template-columns:92px}.voll #kasten{gap:5px}.voll #kasten button{min-height:38px;height:38px}
+.mischpult{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mischpult button{display:grid;justify-items:center;gap:4px;padding:8px 2px;font-size:15px}.mischpult i{width:30px;height:30px;border-radius:50% 50% 50% 8px;transform:rotate(135deg);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+@media(max-height:730px) and (min-width:760px) and (orientation:landscape){#fenster{aspect-ratio:960/560}#bild{aspect-ratio:4/2.7}#modell{height:min(38vh,calc(var(--l)*1.02))}}
+@media(max-height:640px) and (min-width:760px){#fenster{aspect-ratio:960/480}#bild{aspect-ratio:4/2.5}#inhalt{gap:7px;padding:10px 14px 8px}#titel{font-size:22px}}
+@media(orientation:portrait),(max-width:759px){
+  #arbeit,#arbeit.modell,#arbeit.gross{--l:46vw;grid-template-columns:minmax(0,1fr);grid-template-rows:clamp(264px,37vh,410px) minmax(0,1fr) auto}.weg{grid-template-columns:1fr 1fr!important}
+  #arbeit.gross{grid-template-rows:clamp(270px,38vh,420px) minmax(0,1fr) auto}#arbeit #stiftknopf{flex:0 1 100px}
+  #links{display:grid;grid-template-columns:minmax(0,var(--l)) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px 12px}#links header{grid-column:1/-1;flex-wrap:nowrap}#punkte{flex:1}
+  #fenster,#modell,#bild{height:100%;aspect-ratio:auto}#fensterbild{height:100%;object-fit:cover;object-position:50% 70%}#zettel{height:100%}#inhalt{flex:1 1 auto}
+  /* Werkzeuge neben dem Blatt, damit hochformatige Motive Platz haben; nur der volle Kasten liegt darunter */
+  #arbeit.mitkasten:not(.voll){grid-template-columns:minmax(0,1fr) auto}#arbeit.mitkasten:not(.voll) #links{grid-column:1/-1}
+  #arbeit.voll #kasten{grid-template-columns:repeat(auto-fit,minmax(44px,1fr));justify-self:stretch}#arbeit.voll #kasten .werk{grid-column:span 2}
+}
+@media(max-width:560px){.weg{grid-template-columns:1fr!important}#tafel{grid-template-columns:1fr!important}#arbeit,#arbeit.modell{--l:38vw;gap:8px;padding:8px}#titel{font-size:22px}#inhalt{padding:9px 12px 6px;font-size:15px}#los{padding:4px 12px 9px}}
+
+/* ---- Fenster ueber dem Atelier ---- */
+dialog{border:0;border-radius:16px;background:var(--papier);color:var(--ink);padding:20px 22px;width:min(940px,calc(100vw - 32px));max-height:calc(100% - 32px);overflow:auto;-webkit-overflow-scrolling:touch;box-shadow:0 20px 60px rgba(60,48,30,.35)}
+dialog::backdrop{background:rgba(236,226,208,.62)}
+dialog header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+dialog h2{font-size:32px}dialog h3{font-size:21px;margin:20px 0 10px}
+.raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.raster button{min-height:52px}
+#d-ueben p{margin-bottom:12px}
+.weg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}.weg section small{color:var(--leise);font-size:15px;margin:-6px 0 0}
+.weg section{border-top:7px solid var(--c);padding-top:10px;display:grid;gap:8px;align-content:start}
+.weg h3{margin:0 0 2px;min-height:1.1em}#weg h3{font-size:19px}
+.weg button{display:grid;grid-template-columns:24px 1fr;gap:2px 8px;text-align:left;padding:10px 12px;align-items:start}
+.weg button i{width:20px;height:20px;border-radius:50%;border:3px solid var(--c)}.weg button.halb i,.legende .h{background:linear-gradient(90deg,var(--c) 50%,transparent 50%)}.weg button.voll i,.legende .v{background:var(--c)}
+.weg button span{grid-column:2;font-weight:400;font-size:15px;line-height:1.3}
+.weg button.naechst{outline:3px solid var(--akz)}
+#d-buch .zeile{margin-bottom:16px}.leer{grid-column:1/-1;max-width:52ch;padding:6px 0 20px}
+#blaetter{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+#blaetter button{background:none;padding:0;text-align:left;font-size:15px;line-height:1.3;border-radius:4px}
+#blaetter img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;box-shadow:0 1px 5px rgba(96,72,38,.3);display:block;margin-bottom:6px}
+#bl-bild,#f-bild{display:block;max-width:100%;max-height:52vh;margin:0 auto 14px;background:#fff;box-shadow:0 2px 12px rgba(96,72,38,.3)}
+#d-fertig{text-align:center;width:min(600px,calc(100vw - 32px))}#d-fertig h2{margin-bottom:14px}#d-fertig p{margin-bottom:12px}#d-fertig .zeile{justify-content:center}#f-papier{background:var(--salbei);border-radius:10px;padding:12px 14px;font-weight:600}
+#d-wetter{width:min(560px,calc(100vw - 32px));margin-right:14px;margin-top:14px}
+#w-form label{font-weight:700}input[type=text]{font:16px "Nunito Sans",system-ui,sans-serif;color:inherit;background:#fff;border:2px solid var(--salbei2);border-radius:10px;height:44px;padding:0 12px;flex:1 1 150px;-webkit-user-select:text;user-select:text}
+#w-status{margin:8px 0;min-height:1.45em}
+.haken{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}.haken input{flex:none;width:24px;height:24px;accent-color:var(--akz)}
+#d-wetter .regler{margin-top:18px}
+
+#d-weg p,#d-ueben p,#d-stift p{max-width:68ch;margin-bottom:10px}#d-weg .gross{font-size:26px;margin-top:30px}
+.legende #w-stand{margin-left:auto}#d-weg .legende{max-width:none}#d-weg>p{max-width:86ch}.legende{--c:var(--akz);display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:15px}.legende i{width:18px;height:18px;border-radius:50%;border:3px solid var(--c)}.legende i:not(:first-child){margin-left:12px}#w-stand{font-weight:700}
+.karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:8px}
+.kk{display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:left;padding:11px 13px;border-radius:10px;background:var(--salbei);line-height:1.35}
+.kk b{font:700 18px/1.2 Gabarito,system-ui,sans-serif}.kk span{font-weight:400;font-size:15px}.kk em{font-style:normal;font-size:15px;font-weight:700;margin-top:auto;padding-top:5px;color:#2c5b3c}.kk.v2 em{color:#7a5400}.kk.v1 em,.kk.v0 em{color:#a3301f}.kk.v0{background:#f3ede1}
+/* Vorbilder und Papieraufgabe liegen auf dem Blatt */
+#tafel{position:absolute;inset:0;background:#fffefa;overflow:auto;-webkit-overflow-scrolling:touch;padding:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;align-content:center;touch-action:pan-y}
+figure{margin:0;display:grid;gap:8px;align-content:start}figure img{width:100%;max-height:56vh;object-fit:contain;background:#f6f3ec;border-radius:3px}figcaption{display:grid;gap:2px;font-size:15px;line-height:1.4}figcaption b{font:700 18px/1.2 Gabarito,system-ui,sans-serif}
+#tafel.karteikarte{display:block;padding:22px 26px;font-size:17px;line-height:1.5}#tafel h2{font-size:27px;margin-bottom:8px}#tafel h3{font-size:18px;margin:16px 0 4px}#tafel p{max-width:60ch}
+#vorbilder{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+#hinweis{position:absolute;left:12px;right:12px;top:12px;margin:0 auto;max-width:560px;padding:12px 16px;background:#fff3d6;border-radius:10px;box-shadow:var(--schatten);font-weight:600;pointer-events:none}
+.uhr{height:12px;border-radius:6px;background:#e6e9e2;overflow:hidden}.uhr i{display:block;height:100%;background:var(--akz);transition:width .25s linear}
+.werte{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.wert{background:var(--salbei);border-radius:10px;padding:12px 14px;display:grid;gap:2px;align-content:start}.wert.acht{background:#fde2d8}.wert b{font:700 28px/1 Gabarito,system-ui,sans-serif}.wert span{font-weight:700}.wert p{font-size:15px;margin:0!important}
+.saeulen{display:flex;gap:6px;height:130px;align-items:flex-end}.saeulen div{flex:1;max-width:52px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;font-size:14px;text-align:center;color:var(--leise)}.saeulen i{display:block;background:var(--akz);border-radius:4px 4px 0 0}
