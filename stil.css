@@ -36,15 +36,18 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--akz);outline-of
 #karte{left:68.9%;top:48.6%;width:25.4%;height:24.6%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:clamp(5px,1vh,12px);padding:4px 10px}
 #karte h1{font-size:clamp(23px,2.9vw,38px)}
 #karte p{font-weight:600;color:var(--leise)}
-#wetter{position:absolute;right:14px;top:12px;background:rgba(255,254,250,.92);box-shadow:var(--schatten);display:flex;gap:9px;align-items:baseline;padding:11px 16px}
+#wetter{position:absolute;right:14px;top:12px;max-width:260px;background:rgba(255,254,250,.94);box-shadow:var(--schatten);display:flex;gap:9px;align-items:baseline;padding:11px 16px}#w-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Quer liegt der Knopf links am Fenster, sonst verdeckt er die Etappenbilder */
+@media(orientation:landscape) and (min-width:760px){#wetter{right:auto;left:14px}}
 #wetter b{font:700 20px/1 Gabarito,system-ui,sans-serif}#wetter b:empty{display:none}
-#leiste{position:absolute;left:14px;bottom:14px;display:flex;gap:8px}
-#leiste button{background:rgba(255,254,250,.95);box-shadow:var(--schatten);min-height:48px;padding-inline:18px}
-@media(max-width:620px){#karte{position:fixed;left:14px;right:14px;top:auto;bottom:78px;width:auto;height:auto;background:var(--papier);border-radius:16px;padding:16px;box-shadow:var(--schatten)}#leiste{right:14px;gap:6px}#leiste button{flex:1;padding-inline:6px;font-size:14px}}
+#leiste{position:absolute;left:14px;bottom:14px;display:flex;gap:2px;padding:4px;border-radius:16px;background:rgba(255,254,250,.96);box-shadow:var(--schatten)}
+#leiste button{display:flex;align-items:center;gap:8px;background:none;min-height:48px;padding:6px 14px;border-radius:12px}#leiste button.an{background:var(--akz);color:#fff}
+#leiste svg,#los svg,#kasten svg,#modellregler svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#leiste svg{width:24px;height:24px;flex:none;color:var(--akz)}#leiste .an svg{color:#fff}
+@media(max-width:620px){#karte{position:fixed;left:14px;right:14px;top:auto;bottom:78px;width:auto;height:auto;background:var(--papier);border-radius:16px;padding:16px;box-shadow:var(--schatten)}#leiste{right:14px}#leiste button{flex:1;flex-direction:column;gap:2px;padding:6px 0;font-size:12.5px;white-space:nowrap}}
 
 /* ---- Arbeitsplatz ---- */
-#arbeit{--l:300px;display:grid;grid-template-columns:var(--l) minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr);gap:14px;padding:12px;background:#f3e3c8 url(bilder/tisch.jpg) center/cover;transition:background-color 1s;background-blend-mode:multiply}
-#arbeit.modell{--l:clamp(290px,34vw,430px)}#arbeit.gross{--l:clamp(290px,38vw,500px)}
+#arbeit{--l:clamp(290px,34vw,430px);display:grid;grid-template-columns:var(--l) minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr);gap:14px;padding:12px;background:#f3e3c8 url(bilder/tisch.jpg) center/cover;transition:background-color 1s;background-blend-mode:multiply}
+#arbeit.gross{--l:clamp(290px,38vw,500px)}
 #arbeit.abend{background-color:#fff3e4}#arbeit.nacht{background-color:#fff1dc}#arbeit.sonne,#arbeit.weich{background-color:#fff}
 #arbeit.linkshand{direction:rtl}#arbeit.linkshand>*{direction:ltr}
 #links{display:flex;flex-direction:column;gap:10px;height:100%;min-height:0}
@@ -64,12 +67,16 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--akz);outline-of
 #modell{height:min(43vh,calc(var(--l)*1.02));background:linear-gradient(#f7f9fd,#eceff6 62%,#f6efe2 62.2%,#fbf6ec)}
 #modell canvas{position:absolute;inset:0;width:100%!important;height:100%!important;touch-action:none;cursor:grab}
 #modell .hilfslinien{pointer-events:none}
+/* Licht und Tonwerte liegen oben auf dem Modell, weil sie nur das Modell veraendern */
+#modellregler{flex:none;height:0;margin-bottom:-10px;position:relative;z-index:2;touch-action:pan-y}#modellregler>*{position:absolute;top:8px;height:40px;min-height:0;margin:0;font-size:15px;font-weight:600;background:rgba(255,254,250,.88);border-radius:10px;box-shadow:0 1px 4px rgba(96,72,38,.2)}
+#modellregler .regler{left:8px;display:flex;align-items:center;gap:6px;padding:0 8px 0 7px}#modellregler input{width:68px}#modellregler svg{width:22px;height:22px;display:block;color:#a86a00}#modellregler button{right:8px;padding:0 12px}
 .laedt{position:absolute;inset:auto 14px 14px}
 #zettel{background:var(--papier);border-radius:8px;box-shadow:var(--schatten);display:flex;flex-direction:column;overflow:hidden;min-height:0;flex:0 1 auto}
 #inhalt{padding:13px 16px 10px;display:flex;flex-direction:column;gap:9px;overflow:auto;-webkit-overflow-scrolling:touch;min-height:0;flex:0 1 auto}#inhalt>*{flex:none}
 #los{flex:none;display:flex;gap:8px;align-items:center;padding:4px 16px 12px;transition:box-shadow .2s}#zettel.mehr #los{padding-top:9px;box-shadow:0 -9px 14px -7px rgba(96,72,38,.32)}
-#los .haupt{flex:1}#los .undo{font-size:23px;line-height:1;width:52px;padding:0}#los span{flex:1;font-size:15px;line-height:1.3;color:var(--leise)}
+#los button{font-size:15px}#los .haupt{flex:1;font-size:16px}#los .undo{font-size:23px;line-height:1;width:52px;padding:0}#los span{flex:1;font-size:15px;line-height:1.3;color:var(--leise)}
 #titel{font-size:24px;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+#titel{order:-2}#rueck.ergebnis{order:-1}#los:empty{display:none}#los .leise{margin-left:auto}#los svg{width:24px;height:24px;display:block;margin:auto}
 #rueck{font-weight:600;background:var(--salbei);border-radius:10px;padding:9px 12px}#rueck.vorher{background:#eef1fb}#rueck::before{content:attr(data-marke) ": ";font-weight:700;color:#2c5b3c}#rueck.vorher::before{color:var(--akz)}
 #liste{margin:0;padding-left:22px;display:grid;gap:4px}#liste:empty{display:none}#rueck:empty{display:none}
 #zusatz:empty,#knoepfe:empty{display:none}
@@ -79,18 +86,21 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--akz);outline-of
 .papier{position:relative;background:#fff;border-radius:3px;overflow:hidden;box-shadow:0 1px 2px rgba(96,72,38,.35),0 10px 26px rgba(96,72,38,.26)}
 .papier canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
 #kasten{align-self:center;background:#fdfdfb;border-radius:12px;box-shadow:var(--schatten);padding:8px;display:grid;grid-template-columns:44px 44px;gap:6px;max-height:100%;overflow:auto}
-#kasten .werk{grid-column:1/-1;font-size:15px;line-height:1.1;padding:4px 3px}
+#kasten .werk{--grund:var(--salbei);grid-column:1/-1;font-size:15px;line-height:1.1;padding:6px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}#kasten .werk svg{width:66px;height:20px}#kasten .kraft{flex-direction:row;justify-content:flex-start;gap:8px;padding:4px 8px}#kasten .kraft i{width:20px;height:20px;border-radius:50%;flex:none}.voll #kasten .werk svg{display:none}
 #kasten .napf{width:44px;padding:0;border-radius:9px;background:var(--c);box-shadow:inset 0 -4px 6px rgba(0,0,0,.16),inset 0 3px 5px rgba(255,255,255,.35)}
 #kasten.schmal{grid-template-columns:92px}.voll #kasten{gap:5px}.voll #kasten button{min-height:38px;height:38px}
 .mischpult{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .mischpult button{display:grid;justify-items:center;gap:4px;padding:8px 2px;font-size:15px}.mischpult i{width:30px;height:30px;border-radius:50% 50% 50% 8px;transform:rotate(135deg);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
-@media(max-height:730px) and (min-width:760px) and (orientation:landscape){#fenster{aspect-ratio:960/560}#bild{aspect-ratio:4/2.7}#modell{height:min(38vh,calc(var(--l)*1.02))}}
+@media(orientation:landscape) and (min-width:760px){#arbeit:not(.mitkasten){grid-template-columns:var(--l) minmax(0,1fr)}}
+@media(max-height:730px) and (min-width:760px) and (orientation:landscape){#fenster{aspect-ratio:960/540}#bild{aspect-ratio:4/2.35}#modell{height:min(34vh,calc(var(--l)*1.02))}#inhalt{line-height:1.38}[data-art=beispiel] #modell{height:min(27vh,calc(var(--l)*1.02))}[data-art=miniaturen] #fenster{aspect-ratio:960/430}}
 @media(max-height:640px) and (min-width:760px){#fenster{aspect-ratio:960/480}#bild{aspect-ratio:4/2.5}#inhalt{gap:7px;padding:10px 14px 8px}#titel{font-size:22px}}
 @media(orientation:portrait),(max-width:759px){
-  #arbeit,#arbeit.modell,#arbeit.gross{--l:46vw;grid-template-columns:minmax(0,1fr);grid-template-rows:clamp(264px,37vh,410px) minmax(0,1fr) auto}.weg{grid-template-columns:1fr 1fr!important}
-  #arbeit.gross{grid-template-rows:clamp(270px,38vh,420px) minmax(0,1fr) auto}#arbeit #stiftknopf{flex:0 1 100px}
-  #links{display:grid;grid-template-columns:minmax(0,var(--l)) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px 12px}#links header{grid-column:1/-1;flex-wrap:nowrap}#punkte{flex:1}
+  #arbeit,#arbeit.modell,#arbeit.gross{--l:46vw;grid-template-columns:minmax(0,1fr);grid-template-rows:clamp(264px,39vh,420px) minmax(0,1fr) auto}.weg{grid-template-columns:1fr 1fr!important}
+  #arbeit.gross{grid-template-rows:clamp(270px,39vh,420px) minmax(0,1fr) auto}#arbeit #stiftknopf{flex:0 1 100px}
+  #links{display:grid;grid-template-columns:minmax(0,var(--l)) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px 12px}#links header{grid-column:1/-1;flex-wrap:nowrap}#links>#modellregler{grid-area:2/1;align-self:start;margin:0}#fenster,#modell,#bild{grid-area:2/1}#zettel{grid-area:2/2}#punkte{flex:1}
   #fenster,#modell,#bild{height:100%;aspect-ratio:auto}#fensterbild{height:100%;object-fit:cover;object-position:50% 70%}#zettel{height:100%}#inhalt{flex:1 1 auto}
+  /* viel zu lesen: Anleitung etwas hoeher */
+  #arbeit[data-art=beispiel],#arbeit[data-art=miniaturen],#arbeit[data-art=mischen],#arbeit[data-art=aquarell]{grid-template-rows:clamp(270px,43vh,460px) minmax(0,1fr) auto}
   /* Werkzeuge neben dem Blatt, damit hochformatige Motive Platz haben; nur der volle Kasten liegt darunter */
   #arbeit.mitkasten:not(.voll){grid-template-columns:minmax(0,1fr) auto}#arbeit.mitkasten:not(.voll) #links{grid-column:1/-1}
   #arbeit.voll #kasten{grid-template-columns:repeat(auto-fit,minmax(44px,1fr));justify-self:stretch}#arbeit.voll #kasten .werk{grid-column:span 2}
@@ -98,13 +108,17 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--akz);outline-of
 @media(max-width:560px){.weg{grid-template-columns:1fr!important}#tafel{grid-template-columns:1fr!important}#arbeit,#arbeit.modell{--l:38vw;gap:8px;padding:8px}#titel{font-size:22px}#inhalt{padding:9px 12px 6px;font-size:15px}#los{padding:4px 12px 9px}}
 
 /* ---- Fenster ueber dem Atelier ---- */
-dialog{border:0;border-radius:16px;background:var(--papier);color:var(--ink);padding:20px 22px;width:min(940px,calc(100vw - 32px));max-height:calc(100% - 32px);overflow:auto;-webkit-overflow-scrolling:touch;box-shadow:0 20px 60px rgba(60,48,30,.35)}
+dialog{border:0;border-radius:16px;background:var(--papier);color:var(--ink);padding:0 22px 20px;width:min(940px,calc(100vw - 32px));max-height:calc(100% - 32px);overflow:auto;-webkit-overflow-scrolling:touch;box-shadow:0 20px 60px rgba(60,48,30,.35)}
 dialog::backdrop{background:rgba(236,226,208,.62)}
-dialog header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+dialog header{display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;z-index:2;margin:0 -22px 4px;padding:16px 22px 10px;background:var(--papier)}
 dialog h2{font-size:32px}dialog h3{font-size:21px;margin:20px 0 10px}
-.raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.raster button{min-height:52px}
+.raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.bk{display:flex;flex-direction:column;gap:0;padding:0;overflow:hidden;background:var(--salbei);line-height:1.25}.bk img{width:100%;height:auto;aspect-ratio:24/17;object-fit:cover;display:block;background:#fff}.bk span{padding:9px 10px 10px;margin:auto}
+#d-ueben header{flex-wrap:wrap}#reiter{display:flex;flex:1 0 100%;gap:4px;padding:4px;border-radius:14px;background:var(--salbei)}#reiter button{flex:1 1 auto;background:none;min-height:44px;padding:6px 10px}#reiter [aria-selected=true]{background:var(--papier);box-shadow:0 1px 4px rgba(96,72,38,.28)}
+.kk em,.punkte em{display:inline-flex;gap:4px}.kk em i,.punkte em i{width:10px;height:10px;border-radius:50%;border:2px solid #2c5b3c}.kk em .v,.punkte em .v{background:#2c5b3c}.punkte{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:15px}.punkte em:not(:first-child){margin-left:14px}
 #d-ueben p{margin-bottom:12px}
 .weg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}.weg section small{color:var(--leise);font-size:15px;margin:-6px 0 0}
+@media(min-width:760px){#themen{grid-template-columns:repeat(3,1fr)}}
 .weg section{border-top:7px solid var(--c);padding-top:10px;display:grid;gap:8px;align-content:start}
 .weg h3{margin:0 0 2px;min-height:1.1em}#weg h3{font-size:19px}
 .weg button{display:grid;grid-template-columns:24px 1fr;gap:2px 8px;text-align:left;padding:10px 12px;align-items:start}
@@ -116,21 +130,21 @@ dialog h2{font-size:32px}dialog h3{font-size:21px;margin:20px 0 10px}
 #blaetter button{background:none;padding:0;text-align:left;font-size:15px;line-height:1.3;border-radius:4px}
 #blaetter img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;box-shadow:0 1px 5px rgba(96,72,38,.3);display:block;margin-bottom:6px}
 #bl-bild,#f-bild{display:block;max-width:100%;max-height:52vh;margin:0 auto 14px;background:#fff;box-shadow:0 2px 12px rgba(96,72,38,.3)}
-#d-fertig{text-align:center;width:min(600px,calc(100vw - 32px))}#d-fertig h2{margin-bottom:14px}#d-fertig p{margin-bottom:12px}#d-fertig .zeile{justify-content:center}#f-papier{background:var(--salbei);border-radius:10px;padding:12px 14px;font-weight:600}
+#d-fertig{text-align:center;padding-top:22px;width:min(600px,calc(100vw - 32px))}#d-fertig h2{margin-bottom:14px}#d-fertig p{margin-bottom:12px}#d-fertig .zeile{justify-content:center}#f-papier{background:var(--salbei);border-radius:10px;padding:12px 14px;font-weight:600}
 #d-wetter{width:min(560px,calc(100vw - 32px));margin-right:14px;margin-top:14px}
 #w-form label{font-weight:700}input[type=text]{font:16px "Nunito Sans",system-ui,sans-serif;color:inherit;background:#fff;border:2px solid var(--salbei2);border-radius:10px;height:44px;padding:0 12px;flex:1 1 150px;-webkit-user-select:text;user-select:text}
 #w-status{margin:8px 0;min-height:1.45em}
 .haken{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}.haken input{flex:none;width:24px;height:24px;accent-color:var(--akz)}
-#d-wetter .regler{margin-top:18px}
+#d-wetter .regler{display:block;margin-top:18px}
 
-#d-weg p,#d-ueben p,#d-stift p{max-width:68ch;margin-bottom:10px}#d-weg .gross{font-size:26px;margin-top:30px}
+#d-weg p,#d-ueben p,#d-stift p{max-width:78ch;margin-bottom:10px}#stiftwerte .zeile{margin:14px 0 4px}#d-weg .gross{font-size:26px;margin-top:30px}
 .legende #w-stand{margin-left:auto}#d-weg .legende{max-width:none}#d-weg>p{max-width:86ch}.legende{--c:var(--akz);display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:15px}.legende i{width:18px;height:18px;border-radius:50%;border:3px solid var(--c)}.legende i:not(:first-child){margin-left:12px}#w-stand{font-weight:700}
 .karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:8px}
 .kk{display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:left;padding:11px 13px;border-radius:10px;background:var(--salbei);line-height:1.35}
-.kk b{font:700 18px/1.2 Gabarito,system-ui,sans-serif}.kk span{font-weight:400;font-size:15px}.kk em{font-style:normal;font-size:15px;font-weight:700;margin-top:auto;padding-top:5px;color:#2c5b3c}.kk.v2 em{color:#7a5400}.kk.v1 em,.kk.v0 em{color:#a3301f}.kk.v0{background:#f3ede1}
+.kk b{font:700 18px/1.2 Gabarito,system-ui,sans-serif}.kk span{font-weight:400;font-size:15px}.kk em{margin-top:auto;padding-top:6px}#nurpapier .kk{background:#f3ede1}
 /* Vorbilder und Papieraufgabe liegen auf dem Blatt */
 #tafel{position:absolute;inset:0;background:#fffefa;overflow:auto;-webkit-overflow-scrolling:touch;padding:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;align-content:center;touch-action:pan-y}
-figure{margin:0;display:grid;gap:8px;align-content:start}figure img{width:100%;max-height:56vh;object-fit:contain;background:#f6f3ec;border-radius:3px}figcaption{display:grid;gap:2px;font-size:15px;line-height:1.4}figcaption b{font:700 18px/1.2 Gabarito,system-ui,sans-serif}
+figure{margin:0;display:grid;gap:8px;align-content:start}figure img{width:100%;max-height:56vh;object-fit:contain;object-position:0 50%}#tafel figure:only-child{text-align:center}#tafel figure:only-child img{object-position:50% 50%}figcaption{display:grid;gap:2px;font-size:15px;line-height:1.4}figcaption b{font:700 18px/1.2 Gabarito,system-ui,sans-serif}
 #tafel.karteikarte{display:block;padding:22px 26px;font-size:17px;line-height:1.5}#tafel h2{font-size:27px;margin-bottom:8px}#tafel h3{font-size:18px;margin:16px 0 4px}#tafel p{max-width:60ch}
 #vorbilder{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
 #hinweis{position:absolute;left:12px;right:12px;top:12px;margin:0 auto;max-width:560px;padding:12px 16px;background:#fff3d6;border-radius:10px;box-shadow:var(--schatten);font-weight:600;pointer-events:none}
@@ -145,7 +159,8 @@ html.lupe,html.lupe *{touch-action:auto!important}#lupe{position:absolute;z-inde
 /* Radio */
 #radioknopf{background:var(--akz);color:#fff;flex:none;width:44px;padding:0;font-size:22px;box-shadow:var(--schatten)}
 #d-radio .karten{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}@media(min-width:700px){#d-radio .karten{grid-template-columns:repeat(4,1fr)}}#d-radio .karten button{text-align:left;display:flex;flex-direction:column;gap:3px;padding:11px 13px;font-weight:400}#d-radio .karten b{font:700 18px/1.2 Gabarito,"Nunito Sans",sans-serif}#d-radio .karten span{font-size:16px;line-height:1.3}#d-radio .karten em{font-style:normal;font-size:15px;color:var(--leise);margin-top:auto}#d-radio .karten button[aria-pressed=true]{background:var(--akz);color:#fff}#d-radio .karten button[aria-pressed=true] em{color:#fff}
-#d-radio .zeile{min-height:48px;align-items:center}#r-status{flex:1 1 260px;margin:0;font-weight:600}#d-radio .klein{font-size:15px;color:var(--leise);margin-top:18px}
-@media(max-width:620px){#leiste{flex-wrap:wrap}#leiste button{flex:1 1 30%}#karte{bottom:134px}}
+#d-radio .zeile{min-height:48px;align-items:center;margin-top:8px}#r-status{flex:1 1 260px;margin:0;font-weight:600}#d-radio .klein{font-size:15px;color:var(--leise);margin-top:18px}
+@media(max-width:620px){#karte{bottom:88px}}
 #arbeit.mitradio header{gap:6px}#arbeit.mitradio header>button{padding-inline:9px}#arbeit.mitradio #stiftknopf{flex:1 0 64px}#arbeit.mitradio #radioknopf{padding:0}
 @media(max-width:560px){#arbeit.mitradio header{flex-wrap:wrap}#arbeit.mitradio #punkte{flex:1 1 100%}}
+@media(max-width:560px){dialog h2{font-size:27px}#reiter{display:grid;grid-template-columns:1fr 1fr}.raster{grid-template-columns:1fr 1fr}.punkte em:not(:first-child){margin-left:0}}
