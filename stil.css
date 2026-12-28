@@ -137,3 +137,6 @@ figure{margin:0;display:grid;gap:8px;align-content:start}figure img{width:100%;m
 .uhr{height:12px;border-radius:6px;background:#e6e9e2;overflow:hidden}.uhr i{display:block;height:100%;background:var(--akz);transition:width .25s linear}
 .werte{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.wert{background:var(--salbei);border-radius:10px;padding:12px 14px;display:grid;gap:2px;align-content:start}.wert.acht{background:#fde2d8}.wert b{font:700 28px/1 Gabarito,system-ui,sans-serif}.wert span{font-weight:700}.wert p{font-size:15px;margin:0!important}
 .saeulen{display:flex;gap:6px;height:130px;align-items:flex-end}.saeulen div{flex:1;max-width:52px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;font-size:14px;text-align:center;color:var(--leise)}.saeulen i{display:block;background:var(--akz);border-radius:4px 4px 0 0}
+/* Vormachen: Stift oder Pinsel laeuft ueber das Blatt */
+#zeiger{position:absolute;left:0;top:0;width:40px;height:150px;transform-origin:20px 0;pointer-events:none;z-index:4;filter:drop-shadow(0 6px 5px rgba(60,48,30,.28))}#zeiger .holz{fill:#e8c48f}#zeiger .mine{fill:var(--f,#2b2d42)}#zeiger .schaft{fill:#2f55c8}#zeiger.pinsel .holz{fill:#8a5a3a}#zeiger.pinsel .mine{fill:var(--f)}#zeiger.pinsel .schaft{fill:#c9803f}
+#bild.ganz{background:#f6f3ec}#bild.ganz img{object-fit:contain}

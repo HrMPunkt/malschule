@@ -1,5 +1,7 @@
 /* Uebungen: Striche, Boegen, Ellipsen, Tonwerte, Verlauf, Augenmass, Farben mischen */
 import {hyp,cl,mix,GRAD,zuf,wahl,misch,mittel,median,TINTE,BLAU,ROT,GELB,hex,zuhex,wasch,kreis,ruhig,neu} from './basis.js';
+import {strich,Hand} from './hand.js';
+import {vorfuehren} from './vormachen.js';
 
 /* ---------- Motive aus einzelnen Strichen ---------- */
 const LINIEN=[
@@ -40,54 +42,56 @@ export function misst(p,A,B){
   const zpx=q.length>4?Math.sqrt(mittel(q.map(([t,y])=>(y-k[0]-k[1]*t-k[2]*t*t)**2))):0,dr=p.slice(Math.floor(p.length*.15),Math.max(1,Math.ceil(p.length*.85))).map(z=>z[2]),dm=mittel(dr);
   return{zitter:zpx/L,zpx,bogen:Math.abs(k[2])/4/L,start:hyp(a[0]-A[0],a[1]-A[1])/L,ziel:hyp(b[0]-B[0],b[1]-B[1])/L,vor:((b[0]-B[0])*(B[0]-A[0])+(b[1]-B[1])*(B[1]-A[1]))/L/L,lang:l/L,druck:Math.max(...dr)-Math.min(...dr)<.02?0:Math.sqrt(mittel(dr.map(z=>(z-dm)**2)))/dm};
 }
-const lob=()=>wahl(['Gleichmäßig gezogen.','Genau getroffen.','Richtig: ein Zug, ein Strich.','Sicher gezogen.']);
+const lob=()=>wahl(['Diese Linie ist gleichmäßig.','Das war genau getroffen.','Du hast die Linie in einem Zug gezogen, genau so soll es sein.','Diese Linie ist dir sicher gelungen.']);
 const ARTEN={
-  linien:{titel:'Gerade Linien',motive:LINIEN,text:n=>`Verbinde die beiden Punkte mit einem einzigen Strich. Führe den Stift vorher zweimal dicht über dem Blatt an der Strecke entlang. Nach ${n} Strichen siehst du, was entsteht.`,
+  linien:{titel:'Gerade Linien',motive:LINIEN,text:n=>`Verbinde die beiden Punkte mit einem einzigen Strich. Bewege den Stift vorher zweimal dicht über dem Blatt von Punkt zu Punkt. Nach ${n} Strichen ist ein Bild fertig.`,
     punkte:i=>[[i[0],i[1]],[i[2],i[3]]],pfad:(c,X,i)=>{c.moveTo(...X(i[0],i[1]));c.lineTo(...X(i[2],i[3]))},
     werte(p,i,X){let A=X(i[0],i[1]),B=X(i[2],i[3]);const a=p[0];if(hyp(a[0]-B[0],a[1]-B[1])<hyp(a[0]-A[0],a[1]-A[1]))[A,B]=[B,A];const m=misst(p,A,B);
-      if(m.start>.35||m.lang<.4||m.lang>1.8)return{nein:'Setze an einem der beiden Punkte an und zieh in einem Zug bis zum anderen.'};
-      if(m.zitter>.008&&m.zpx>1)return{z:m.zitter,k:'zittern',t:'Die Linie zittert. Zieh zügiger und bewege den ganzen Arm statt nur das Handgelenk.'};
-      if(m.bogen>.025)return{z:m.zitter,k:'einen Bogen machen',t:'Die Linie macht einen Bogen. Schau beim Ziehen auf den Zielpunkt, nicht auf die Stiftspitze.'};
-      if(m.ziel>.07)return{z:m.zitter,k:'das Ziel verfehlen',t:m.vor>.03?'Gleichmäßig gezogen, aber über das Ziel hinaus.':m.vor<-.03?'Gleichmäßig gezogen, aber etwas zu kurz.':'Gleichmäßig gezogen, aber knapp neben dem Ziel.'};
-      if(m.druck>.35)return{z:m.zitter,t:'Gerade Linie. Achte noch auf gleichmäßigen Druck.'};return{z:m.zitter,t:lob()}},
-    rat:{zittern:'Zieh zügiger und aus dem ganzen Arm.','einen Bogen machen':'Schau auf den Zielpunkt statt auf die Stiftspitze.','das Ziel verfehlen':'Führe den Stift vorher öfter über dem Blatt an der Strecke entlang.'}},
-  boegen:{titel:'Bögen aus dem Arm',motive:BOEGEN,text:n=>`Zieh einen Bogen durch alle drei Punkte, der kleine liegt in der Mitte. Zieh ihn in einem Zug. Nach ${n} Bögen ist das Motiv fertig.`,
+      if(m.start>.35||m.lang<.4||m.lang>1.8)return{nein:'Beginne an einem der beiden Punkte und zieh die Linie in einem Zug bis zum anderen.'};
+      if(m.zitter>.008&&m.zpx>1)return{z:m.zitter,k:'zittern',t:'Deine Linie zittert noch. Zieh sie etwas schneller und bewege dabei den ganzen Arm.'};
+      if(m.bogen>.025)return{z:m.zitter,k:'einen Bogen machen',t:'Deine Linie macht einen Bogen. Sie wird gerader, wenn du beim Ziehen auf den Zielpunkt schaust.'};
+      if(m.ziel>.07)return{z:m.zitter,k:'das Ziel verfehlen',t:m.vor>.03?'Die Linie ist gleichmäßig, geht aber über das Ziel hinaus.':m.vor<-.03?'Die Linie ist gleichmäßig, aber etwas zu kurz.':'Die Linie ist gleichmäßig, endet aber knapp neben dem Ziel.'};
+      if(m.druck>.35)return{z:m.zitter,t:'Die Linie ist gerade. Achte jetzt noch darauf, dass der Druck gleich bleibt.'};return{z:m.zitter,t:lob()}},
+    rat:{zittern:'Zieh sie etwas schneller und bewege dabei den ganzen Arm.','einen Bogen machen':'Schau beim Ziehen auf den Zielpunkt.','das Ziel verfehlen':'Bewege den Stift vorher ein paarmal über dem Blatt von Punkt zu Punkt.'}},
+  boegen:{titel:'Bögen aus dem Arm',motive:BOEGEN,text:n=>`Zieh in einem Zug einen Bogen, der durch alle drei Punkte geht. Der kleine Punkt liegt in der Mitte. Nach ${n} Bögen ist das Bild fertig.`,
     punkte:i=>[[i[0],i[1]],[i[2],i[3],1],[i[4],i[5]]],pfad:(c,X,i)=>{c.moveTo(...X(i[0],i[1]));for(let t=1;t<=24;t++)c.lineTo(...X(...bez(i,t/24)))},
     werte(p,i,X){const id=Array.from({length:41},(_,t)=>X(...bez(i,t/40))),a=p[0],b=p[p.length-1],A=id[0],B=id[40],um=hyp(a[0]-B[0],a[1]-B[1])<hyp(a[0]-A[0],a[1]-A[1]),L=id.reduce((s,q,j)=>j?s+hyp(q[0]-id[j-1][0],q[1]-id[j-1][1]):0,0);
-      const st=hyp(a[0]-(um?B:A)[0],a[1]-(um?B:A)[1])/L,en=hyp(b[0]-(um?A:B)[0],b[1]-(um?A:B)[1])/L;if(st>.3||en>.4)return{nein:'Beginne an einem äußeren Punkt, geh durch den kleinen Punkt und ende am anderen.'};
+      const st=hyp(a[0]-(um?B:A)[0],a[1]-(um?B:A)[1])/L,en=hyp(b[0]-(um?A:B)[0],b[1]-(um?A:B)[1])/L;if(st>.3||en>.4)return{nein:'Beginne an einem der äußeren Punkte und zieh den Bogen durch den kleinen Punkt bis zum anderen Ende.'};
       const ab=id.map(q=>Math.min(...p.map(z=>hyp(z[0]-q[0],z[1]-q[1])))),m=mittel(ab)/L,mi=ab[20]/L;
       let ri=0,w=0;for(let j=6;j<p.length;j+=3){const u=p[j-6],v=p[j-3],q=p[j],k=(v[0]-u[0])*(q[1]-v[1])-(v[1]-u[1])*(q[0]-v[0]);if(Math.abs(k)>6){if(ri&&Math.sign(k)!==ri)w++;ri=Math.sign(k)}}
-      if(w>2)return{k:'unruhig verlaufen',t:'Der Bogen verläuft unruhig. Zieh ihn etwas schneller, dann wird die Linie glatter.'};
-      if(mi>.07)return{k:'den mittleren Punkt verfehlen',t:'Der Bogen geht am mittleren Punkt vorbei. Führe den Stift vorher einmal über dem Blatt am Bogen entlang.'};
-      if(m>.05)return{k:'ungleichmäßig krümmen',t:'Die Krümmung ist noch ungleichmäßig. Dreh das iPad so, dass sich dein Arm frei bewegen kann.'};return{t:lob()}},
-    rat:{'unruhig verlaufen':'Zieh sie etwas schneller, dann werden sie glatter.','den mittleren Punkt verfehlen':'Führe den Stift vorher einmal über dem Blatt am Bogen entlang.','ungleichmäßig krümmen':'Dreh das iPad so, dass sich dein Arm frei bewegen kann.'}},
-  fluchten:{titel:'Linien in die Tiefe',motive:GASSEN,text:n=>`Alle Kanten, die nach hinten laufen, treffen sich in einem Punkt auf Augenhöhe, dem Fluchtpunkt (Kreuz). Zieh vom Startpunkt eine Linie in Richtung Fluchtpunkt, etwa zwei Drittel weit. Insgesamt ${n} Linien.`,
+      if(w>2)return{k:'unruhig verlaufen',t:'Dein Bogen ist noch unruhig. Er wird glatter, wenn du ihn etwas schneller ziehst.'};
+      if(mi>.07)return{k:'den mittleren Punkt verfehlen',t:'Dein Bogen geht am mittleren Punkt vorbei. Probiere die Bewegung vorher einmal über dem Blatt aus.'};
+      if(m>.05)return{k:'ungleichmäßig krümmen',t:'Dein Bogen ist noch ungleichmäßig gekrümmt. Dreh das iPad so, dass sich dein Arm frei bewegen kann.'};return{t:lob()}},
+    rat:{'unruhig verlaufen':'Sie werden glatter, wenn du sie etwas schneller ziehst.','den mittleren Punkt verfehlen':'Probiere die Bewegung vorher einmal über dem Blatt aus.','ungleichmäßig krümmen':'Dreh das iPad so, dass sich dein Arm frei bewegen kann.'}},
+  fluchten:{titel:'Linien in die Tiefe',motive:GASSEN,text:n=>`Kanten, die nach hinten führen, treffen sich in einem Punkt auf Augenhöhe. Er heißt Fluchtpunkt und ist hier als Kreuz markiert. Zieh vom Startpunkt eine Linie in seine Richtung, etwa zwei Drittel weit. Das machst du ${n}-mal.`,
     punkte:i=>[[i[0],i[1]],[...FP,2]],pfad:(c,X,i)=>{c.moveTo(...X(i[0],i[1]));c.lineTo(...X(...FP))},
-    werte(p,i,X){const A=X(i[0],i[1]),V=X(...FP),L=hyp(V[0]-A[0],V[1]-A[1]);let a=p[0],b=p[p.length-1];if(hyp(b[0]-A[0],b[1]-A[1])<hyp(a[0]-A[0],a[1]-A[1]))[a,b]=[b,a];const l=hyp(b[0]-a[0],b[1]-a[1]);if(hyp(a[0]-A[0],a[1]-A[1])>.25*L||l<.3*L)return{nein:'Beginne am blauen Startpunkt und zieh mindestens ein Drittel des Weges in Richtung Kreuz.'};
-      const w=Math.atan2(b[1]-a[1],b[0]-a[0])-Math.atan2(V[1]-A[1],V[0]-A[0]),g=Math.abs(Math.atan2(Math.sin(w),Math.cos(w)))*GRAD;if(g>4)return{k:'am Fluchtpunkt vorbeilaufen',t:`${g.toFixed(0)}° daneben. Schau beim Ziehen auf das Kreuz, nicht auf die Stiftspitze.`};return{t:g<1.5?'Genau auf den Fluchtpunkt.':'Gut gezielt.'}},
-    rat:{'am Fluchtpunkt vorbeilaufen':'Halte den Stift vor dem Zeichnen über Startpunkt und Fluchtpunkt.'}},
-  ellipsen:{titel:'Runde Formen',motive:ELLIPSEN,text:n=>`Zeichne eine runde Form, die alle vier Marken berührt. Du darfst zweimal herumfahren. Nach ${n} Formen ist das Motiv fertig.`,
+    werte(p,i,X){const A=X(i[0],i[1]),V=X(...FP),L=hyp(V[0]-A[0],V[1]-A[1]);let a=p[0],b=p[p.length-1];if(hyp(b[0]-A[0],b[1]-A[1])<hyp(a[0]-A[0],a[1]-A[1]))[a,b]=[b,a];const l=hyp(b[0]-a[0],b[1]-a[1]);if(hyp(a[0]-A[0],a[1]-A[1])>.25*L||l<.3*L)return{nein:'Beginne am blauen Startpunkt und zieh die Linie mindestens über ein Drittel des Weges zum Kreuz.'};
+      const w=Math.atan2(b[1]-a[1],b[0]-a[0])-Math.atan2(V[1]-A[1],V[0]-A[0]),g=Math.abs(Math.atan2(Math.sin(w),Math.cos(w)))*GRAD;if(g>4)return{k:'am Fluchtpunkt vorbeilaufen',t:`Deine Linie weicht um ${g.toFixed(0)}° ab. Schau beim Ziehen auf das Kreuz.`};return{t:g<1.5?'Deine Linie führt genau zum Fluchtpunkt.':'Deine Linie führt fast genau zum Fluchtpunkt.'}},
+    rat:{'am Fluchtpunkt vorbeilaufen':'Halte den Stift vorher so über das Blatt, dass er Startpunkt und Fluchtpunkt verbindet.'}},
+  ellipsen:{titel:'Runde Formen',motive:ELLIPSEN,text:n=>`Zeichne eine runde Form, die alle vier Marken berührt. Du darfst dabei zweimal herumfahren. Nach ${n} Formen ist das Bild fertig.`,
     punkte:i=>[[i[0],i[1]-i[3],1],[i[0]+i[2],i[1],1],[i[0],i[1]+i[3],1],[i[0]-i[2],i[1],1]],pfad:(c,X,i,k)=>{const[x,y]=X(i[0],i[1]);c.ellipse(x,y,i[2]*k,i[3]*k,0,0,6.2832)},
     werte(p,i,X,k){const[x,y]=X(i[0],i[1]),q=p.map(z=>[(z[0]-x)/i[2]/k,(z[1]-y)/i[3]/k]),r=q.map(z=>hyp(...z));let w=0;for(let j=1;j<q.length;j++){let d=Math.atan2(q[j][1],q[j][0])-Math.atan2(q[j-1][1],q[j-1][0]);if(d>Math.PI)d-=6.2832;if(d<-Math.PI)d+=6.2832;w+=d}
       if(Math.abs(w)<4.6||mittel(r)>1.7||mittel(r)<.5)return{nein:'Fahre einmal ganz herum und berühre dabei die vier Marken.'};
-      const m=mittel(r),s=Math.sqrt(mittel(r.map(v=>(v-m)**2)));if(s>.11)return{k:'eckig oder eiförmig werden',t:'Die Form wird eckig. Halte die Bewegung gleichmäßig, ohne an den Marken zu bremsen.'};if(Math.abs(m-1)>.12)return{k:m>1?'zu groß werden':'zu klein werden',t:m>1?'Etwas zu groß. Die Marken liegen auf der Linie, nicht darin.':'Etwas zu klein. Die Form soll die Marken berühren.'};return{t:lob()}},
-    rat:{'eckig oder eiförmig werden':'Bremse an den Marken nicht ab.','zu groß werden':'Führe den Stift vorher einmal über dem Blatt um die Form herum.','zu klein werden':'Führe den Stift vorher einmal über dem Blatt um die Form herum.'}}
+      const m=mittel(r),s=Math.sqrt(mittel(r.map(v=>(v-m)**2)));if(s>.11)return{k:'eckig oder eiförmig werden',t:'Deine Form ist noch etwas eckig. Bewege den Stift gleichmäßig weiter und bremse an den Marken nicht ab.'};if(Math.abs(m-1)>.12)return{k:m>1?'zu groß werden':'zu klein werden',t:m>1?'Deine Form ist etwas zu groß. Die Linie soll genau durch die Marken gehen.':'Deine Form ist etwas zu klein. Die Linie soll genau durch die Marken gehen.'};return{t:lob()}},
+    rat:{'eckig oder eiförmig werden':'Bremse an den Marken nicht ab.','zu groß werden':'Probiere die Bewegung vorher einmal über dem Blatt aus.','zu klein werden':'Probiere die Bewegung vorher einmal über dem Blatt aus.'}}
 };
 export function strichfolge(art,ui,blatt){
   const A=ARTEN[art];
   const st={kontext:'strich',striche:[],mess:[],mot:null,fertig:false,al:0,rm:'',werk:'stift',farbe:TINTE,
     start(){this.mot=wahl(A.motive.filter(m=>m!==A.zuletzt));A.zuletzt=this.mot;this.striche=[];this.mess=[];this.fertig=false;this.rm='';this.tafel();blatt.neu()},
-    darf(){return!this.fertig},
+    darf(){return!this.fertig&&!this.zeigt},
+    /* idealen Strich an der aktuellen Stelle vormachen */
+    muster(){const X=this.raum(),i=this.mot.l[this.striche.length],k=this.k,p=art==='boegen'?Array.from({length:30},(_,t)=>X(...bez(i,t/29))):art==='ellipsen'?Array.from({length:60},(_,t)=>{const a=-1.6+t/59*6.6,[x,y]=X(i[0],i[1]);return[x+i[2]*k*Math.cos(a),y+i[3]*k*Math.sin(a)]}):art==='fluchten'?[X(i[0],i[1]),X(i[0]+(FP[0]-i[0])*.68,i[1]+(FP[1]-i[1])*.68)]:[X(i[0],i[1]),X(i[2],i[3])];vorfuehren(blatt,this,[strich(p,{d:.36})])},
     raum(){const s=Math.min(blatt.W,blatt.H)*.9,x=(blatt.W-s)/2,y=(blatt.H-s)/2;this.k=s/100;return(a,b)=>[x+a*s/100,y+b*s/100]},
     strich(s){const X=this.raum(),e=A.werte(s.p,this.mot.l[this.striche.length],X,this.k);if(e.nein){this.rm=e.nein;this.tafel();blatt.neu();return}
       this.striche.push(s);this.mess.push(e);this.rm=e.t;if(this.striche.length<this.mot.l.length){this.tafel();blatt.neu();return}
       this.fertig=true;const n=this.mess.length,z={};for(const m of this.mess)if(m.k)z[m.k]=(z[m.k]||0)+1;const g=Object.entries(z).sort((a,b)=>b[1]-a[1])[0];
-      this.rm=!g||g[1]<2?'Durchgehend sicher gezeichnet.':`${g[1]} von ${n} Strichen ${g[0]} noch. ${A.rat[g[0]]}`;
+      this.rm=!g||g[1]<2?'Du hast alle Linien sicher gezeichnet.':`${g[1]} von ${n} Linien ${g[0]} noch. ${A.rat[g[0]]}`;
       const zi=this.mess.map(m=>m.z).filter(v=>v!==undefined);if(zi.length)this.rm+=ui.fortschritt(median(zi));
       this.tafel();const t0=performance.now(),f=t=>{this.al=ruhig?1:cl((t-t0)/1500,0,1);if(blatt.st===this)blatt.neu();if(this.al<1)requestAnimationFrame(f)};this.al=0;requestAnimationFrame(f)},
     tafel(){const n=this.mot.l.length,i=this.striche.length;
-      if(this.fertig)return ui.zeige({titel:this.mot.n+'!',text:'Alle Linien sind von dir gezeichnet. Die App hat nur die Farbe ergänzt.',rueck:this.rm,knoepfe:[ui.weiter(),['Ins Skizzenbuch',b=>ui.ablegen(this.mot.n,b)],['Anderes Motiv',()=>this.start()]]});
-      ui.zeige({titel:A.titel,text:i?`Strich ${i+1} von ${n}. Was entsteht hier?`:A.text(n),rueck:this.rm,knoepfe:[i&&['Letzten Strich wiederholen',()=>{this.striche.pop();this.mess.pop();this.rm='';this.tafel();blatt.neu()}],ui.springen()]})},
+      if(this.fertig)return ui.zeige({titel:this.mot.n+'!',text:'Alle Linien hast du selbst gezeichnet. Die App hat nur die Farbe ergänzt.',rueck:this.rm,knoepfe:[ui.weiter(),['Ins Skizzenbuch',b=>ui.ablegen(this.mot.n,b)],['Anderes Motiv',()=>this.start()]]});
+      ui.zeige({titel:A.titel,text:i?`Das ist Linie ${i+1} von ${n}. Errätst du schon, was entsteht?`:A.text(n),rueck:this.rm,hinweis:this.zeigt?'Die App macht dir die Bewegung vor.':'',knoepfe:this.zeigt?[]:[['Vormachen',()=>this.muster()],i&&['Letzten Strich wiederholen',()=>{this.striche.pop();this.mess.pop();this.rm='';this.tafel();blatt.neu()}],ui.springen()]})},
     unter(c){if(!this.fertig)return;const X=this.raum(),k=this.k;
       for(const[f,p,r]of this.mot.f){let pts;if(p===3){const a=this.mot.l[r[0]],b=this.mot.l[r[1]];pts=[...Array.from({length:25},(_,t)=>X(...bez(a,t/24))),...Array.from({length:25},(_,t)=>X(...bez(b,1-t/24)))]}else if(r)pts=kreis(...X(r[0],r[1]),r[2]*k,(r[3]||r[2])*k);else pts=Array.from({length:p.length/2},(_,i)=>X(p[2*i],p[2*i+1]));wasch(c,f,pts,this.al)}},
     ueber(c){const X=this.raum(),k=this.k;if(this.fertig){if(this.mot.plus){c.save();c.globalAlpha=this.al;this.mot.plus(c,X,k);c.restore()}return}
@@ -105,13 +109,13 @@ export function tonwerte(ui,blatt){
     clip(i){const q=pf(i);return q},darf(){return!this.fertig},strich(s){this.striche.push(s);if(this.striche.filter(z=>z.clip===this.nr).length===1)this.tafel();blatt.neu()},
     dunkel(i){const{w,h,d}=blatt.tinte(),a=pf(i),b=i<3?pf(i+1):null,c=document.createElement('canvas').getContext('2d');let s=0,n=0;for(let y=4;y<h;y+=7)for(let x=4;x<w;x+=7)if(c.isPointInPath(a,x*2,y*2)&&!(b&&c.isPointInPath(b,x*2,y*2))){let q=0;for(let j=-2;j<3;j++)for(let k=-2;k<3;k++)q+=d[Math.min(h-1,y+j)*w+Math.min(w-1,x+k)]||0;s+=q/25;n++}return n?s/n:0},
     pruefen(){const v=this.dunkel(this.nr),vor=this.wert[this.nr-1]??0;
-      if(v<.035)this.rm='Noch sehr hell. Leg den Stift flach und schraffiere die ganze Bergkette.';
-      else if(v-vor<.055)this.rm=v>.5&&blatt.haerte<2?'Der Unterschied ist kaum zu sehen, und dieser Bleistift wird nicht mehr dunkler. Nimm 4B: Weiche Stifte erreichen dunklere Tonwerte.':'Der Unterschied zur Kette dahinter ist kaum zu sehen. Leg noch eine Schicht darüber.';
-      else{this.wert.push(v);this.nr++;this.rm=['Heller Tonwert: Der Berg wirkt weit entfernt.','Gut zu unterscheiden. Die nächste Kette liegt näher, also dunkler.','Die Abstufung stimmt. Der Vordergrund wird am dunkelsten.','Vier klar getrennte Tonwerte. Allein dadurch entsteht Tiefe.'][this.nr-1];if(this.nr===4)this.fertig=true}
+      if(v<.035)this.rm='Diese Bergkette ist noch sehr hell. Halte den Stift flach und schraffiere die ganze Fläche.';
+      else if(v-vor<.055)this.rm=v>.5&&blatt.haerte<2?'Man sieht kaum einen Unterschied, und dieser Bleistift wird nicht mehr dunkler. Nimm den weicheren Bleistift 4B, damit erreichst du dunklere Tonwerte.':'Man sieht kaum einen Unterschied zur Bergkette dahinter. Zeichne noch eine Lage darüber.';
+      else{this.wert.push(v);this.nr++;this.rm=['Der helle Tonwert lässt den Berg weit entfernt wirken.','Die beiden Bergketten lassen sich gut unterscheiden. Die nächste liegt näher und wird deshalb dunkler.','Die Abstufung stimmt. Jetzt fehlt noch der Vordergrund, der am dunkelsten wird.','Du hast vier Tonwerte deutlich voneinander getrennt. Allein dadurch wirkt das Bild tief.'][this.nr-1];if(this.nr===4)this.fertig=true}
       this.tafel();blatt.neu()},
-    tafel(){if(this.fertig)return ui.zeige({titel:'Berge im Dunst!',text:'Fernes ist heller, Nahes dunkler. Der Fachbegriff heißt Luftperspektive.',rueck:this.rm,knoepfe:[ui.weiter(),['Ins Skizzenbuch',b=>ui.ablegen('Berge im Dunst',b)]]});
+    tafel(){if(this.fertig)return ui.zeige({titel:'Berge im Dunst!',text:'Was weit entfernt ist, erscheint heller als das, was nahe ist. Dieser Effekt heißt Luftperspektive.',rueck:this.rm,knoepfe:[ui.weiter(),['Ins Skizzenbuch',b=>ui.ablegen('Berge im Dunst',b)]]});
       const eig=this.striche.some(z=>z.clip===this.nr);
-      ui.zeige({titel:'Tonwerte',text:`Bergkette ${this.nr+1} von 4: Schraffiere sie ${this.nr?'dunkler als die Kette dahinter':'ganz zart'}. Du darfst über den Rand hinaus zeichnen, die App begrenzt die Fläche. Halte den Stift flach${this.nr>1?', 4B wird am dunkelsten':''}.`,rueck:this.rm,
+      ui.zeige({titel:'Tonwerte',text:`Schraffiere Bergkette ${this.nr+1} von 4 ${this.nr?'etwas dunkler als die Kette dahinter':'ganz zart'}. Halte den Stift dabei flach. Du darfst über den Rand hinaus zeichnen, weil die App die Fläche begrenzt.${this.nr>1?' Mit 4B wird sie am dunkelsten.':''}`,rueck:this.rm,
         knoepfe:[eig&&['Tonwert prüfen',()=>this.pruefen(),1],eig&&['Rückgängig',()=>{this.striche.pop();this.tafel();blatt.neu()}],ui.springen()]})},
     unter(c){for(let i=0;i<4;i++){const q=pf(i);c.fillStyle='#fff';c.fill(q);if(i<this.nr||this.fertig)continue;c.strokeStyle=i===this.nr?BLAU:'#d9dce8';c.lineWidth=i===this.nr?2.5:1.5;c.stroke(q)}},
     ueber(c){/* naehere Ketten decken die ferneren ab */ if(this.fertig)return;for(let i=this.nr+1;i<4;i++){const q=pf(i);c.fillStyle='#fff';c.fill(q);c.strokeStyle='#d9dce8';c.lineWidth=1.5;c.stroke(q)}},
@@ -122,17 +126,18 @@ export function tonwerte(ui,blatt){
 /* ---------- Verlauf: Abendhimmel ---------- */
 export function verlauf(ui,blatt){
   return{striche:[],kontext:'frei',werk:'nass',farbe:'#2f55c8',tray:{kraft:1},darfFest:false,rm:'',fertig:false,al:0,
-    start(){this.striche=[];this.fertig=false;this.rm='';this.tafel();blatt.neu()},darf(){return!this.fertig},strich(s){this.striche.push(s);if(this.striche.length===3)this.tafel();blatt.neu()},
+    start(){this.striche=[];this.fertig=false;this.rm='';this.tafel();blatt.neu()},darf(){return!this.fertig&&!this.zeigt},strich(s){this.striche.push(s);if(this.striche.length===3)this.tafel();blatt.neu()},
+    muster(){const h=new Hand(blatt.W,blatt.H);vorfuehren(blatt,this,[.05,.13,.22,.31,.40,.50,.60,.71].map((y,i)=>h.bahn(y,'#2f55c8',[.85,.85,.7,.55,.55,.4,.26,.2][i],{d:.4})))},
     pruefen(){const{w,h,d}=blatt.tinte(),B=8,v=[];for(let i=0;i<B;i++){let s=0,n=0;for(let y=Math.floor(h*(.04+i*.115));y<h*(.04+(i+1)*.115);y+=3)for(let x=Math.floor(w*.08);x<w*.92;x+=4){s+=d[y*w+x];n++}v.push(s/n)}
       let sp=0,wo=0,rauf=0;for(let i=1;i<B;i++){const q=v[i-1]-v[i];if(q>sp){sp=q;wo=i}if(q<-.03)rauf++}
       const ort=['','ganz oben','oben','im oberen Drittel','in der Mitte','unterhalb der Mitte','im unteren Drittel','ganz unten'][wo];
-      if(v[0]-v[B-1]<.14)this.rm='Oben und unten sind fast gleich hell. Leg oben weitere Schichten an und lass den unteren Teil fast weiß.';
-      else if(rauf>1)this.rm='Unten ist es stellenweise dunkler als darüber. Arbeite von oben nach unten und wechsle dabei zu „Mittel“ und „Zart“.';
-      else if(sp>.62*(v[0]-v[B-1]))this.rm=`Der Übergang springt ${ort}. Überlappe die Pinselzüge dort stärker.`;
-      else{this.rm='Ein gleichmäßiger Verlauf von kräftig zu zart. So beginnt ein gemalter Himmel.';this.fertig=true;const t0=performance.now(),f=t=>{this.al=ruhig?1:cl((t-t0)/1600,0,1);if(blatt.st===this)blatt.neu();if(this.al<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+      if(v[0]-v[B-1]<.14)this.rm='Oben und unten ist der Verlauf fast gleich hell. Trage oben mehr Farbe auf und lass den unteren Teil fast weiß.';
+      else if(rauf>1)this.rm='Der untere Teil ist an manchen Stellen dunkler als der obere. Arbeite von oben nach unten und wechsle dabei zu „Mittel“ und „Zart“.';
+      else if(sp>.62*(v[0]-v[B-1]))this.rm=`Man sieht ${ort} noch eine Stufe. Lass die Pinselzüge dort stärker überlappen.`;
+      else{this.rm='Dein Verlauf wird gleichmäßig heller. Genau so beginnt man, einen Himmel zu malen.';this.fertig=true;const t0=performance.now(),f=t=>{this.al=ruhig?1:cl((t-t0)/1600,0,1);if(blatt.st===this)blatt.neu();if(this.al<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
       this.tafel();blatt.neu()},
-    tafel(){if(this.fertig)return ui.zeige({titel:'Abend am See!',text:'Dein Verlauf ist jetzt der Himmel.',rueck:this.rm,knoepfe:[ui.weiter(),['Ins Skizzenbuch',b=>ui.ablegen('Abend am See',b)]]});
-      ui.zeige({titel:'Der Verlauf',text:'Das Papier ist hier feucht, die Farbe läuft weich aus. Beginne oben mit „Kräftig“ und breiten, waagrechten Zügen. Wechsle nach unten zu „Mittel“ und „Zart“. Der unterste Teil bleibt fast weiß.',rueck:this.rm,knoepfe:[this.striche.length>2&&['Verlauf prüfen',()=>this.pruefen(),1],this.striche.length&&['Rückgängig',()=>{this.striche.pop();this.tafel();blatt.neu()}],ui.springen()]})},
+    tafel(){if(this.fertig)return ui.zeige({titel:'Abend am See!',text:'Dein Verlauf bildet jetzt den Himmel über dem See.',rueck:this.rm,knoepfe:[ui.weiter(),['Ins Skizzenbuch',b=>ui.ablegen('Abend am See',b)]]});
+      ui.zeige({titel:'Der Verlauf',text:'Beginne oben mit „Kräftig“ und zieh den Pinsel waagrecht über das Blatt. Weiter unten nimmst du „Mittel“ und danach „Zart“, bis das Papier fast weiß bleibt. Weil es hier feucht ist, bekommt die Farbe weiche Ränder.',rueck:this.rm,hinweis:this.zeigt?'Die App macht dir den Verlauf vor.':'',knoepfe:this.zeigt?[]:[['Vormachen',()=>this.muster()],this.striche.length>2&&['Verlauf prüfen',()=>this.pruefen(),1],this.striche.length&&['Rückgängig',()=>{this.striche.pop();this.tafel();blatt.neu()}],ui.springen()]})},
     ueber(c,w,h){if(!this.fertig)return;c.save();c.globalAlpha=this.al;c.fillStyle='#fff1b8';c.beginPath();c.arc(w*.68,h*.62,h*.055,0,7);c.fill();c.fillStyle='#2b3557';c.beginPath();c.moveTo(0,h*.74);for(let x=0;x<=w;x+=10)c.lineTo(x,h*(.72-.05*Math.abs(Math.sin(x/w*5+.6))-.02*Math.sin(x/w*17)));c.lineTo(w,h*.76);c.lineTo(0,h*.76);c.fill();
       c.fillStyle='rgba(47,85,200,.35)';c.fillRect(0,h*.76,w,h*.24);c.fillStyle='rgba(255,241,184,.7)';for(let i=0;i<6;i++)c.fillRect(w*(.68-.05+i*.006),h*(.785+i*.032),w*(.1-i*.012),3);
       c.fillStyle='#1d2540';c.beginPath();c.moveTo(w*.22,h*.86);c.lineTo(w*.40,h*.86);c.lineTo(w*.375,h*.885);c.lineTo(w*.245,h*.885);c.fill();c.fillRect(w*.305,h*.70,3,h*.16);c.beginPath();c.moveTo(w*.312,h*.71);c.lineTo(w*.385,h*.845);c.lineTo(w*.312,h*.845);c.fill();c.restore()},
@@ -144,32 +149,32 @@ export function verlauf(ui,blatt){
 function leiter(c,x1,y1,x2,y2,f){const l=hyp(x2-x1,y2-y1),nx=-(y2-y1)/l*7,ny=(x2-x1)/l*7;c.strokeStyle=f;c.lineCap='round';c.lineWidth=4;for(const s of[-1,1]){c.beginPath();c.moveTo(x1+s*nx,y1+s*ny);c.lineTo(x2+s*nx,y2+s*ny);c.stroke()}c.lineWidth=3;for(let d=14;d<l-6;d+=18){const x=x1+(x2-x1)*d/l,y=y1+(y2-y1)*d/l;c.beginPath();c.moveTo(x-nx,y-ny);c.lineTo(x+nx,y+ny);c.stroke()}}
 const boden=(c,y,W,H)=>{c.fillStyle='#d9ecb4';c.fillRect(0,y,W,H-y)};
 const AUFG={
-  winkel:{n:'Winkel',e:'°',m:18,t:'Lehne rechts eine zweite Leiter genauso schräg an die Wand. Ein Strich genügt.',neu:()=>({a:zuf(46,80),r:wahl([-1,1])}),
+  winkel:{n:'Winkel',e:'°',m:18,t:'Zeichne rechts mit einem Strich eine zweite Leiter, die genauso schräg an der Wand lehnt.',neu:()=>({a:zuf(46,80),r:wahl([-1,1])}),
     geo(d,W,H){const L=Math.min(W*.4,H*.66),g=H*.86,c=Math.cos(d.a/GRAD),s=Math.sin(d.a/GRAD),m=W*.25;return{L,g,c,s,fx:m-d.r*L*c/2,tx:m+d.r*L*c/2}},
     bild(c,d,W,H){const g=this.geo(d,W,H);boden(c,g.g,W,H);c.fillStyle='#f3b49b';const w=W*.07;for(const o of[0,W/2]){const x=g.tx+o;c.fillRect(d.r>0?x+4:x-4-w,H*.08,w,g.g-H*.08)}leiter(c,g.fx,g.g,g.tx,g.g-g.L*g.s,'#8a4b16')},
     werte(d,p){let a=p[0],b=p[p.length-1];if(a[1]<b[1])[a,b]=[b,a];const s=Math.atan2(a[1]-b[1],Math.abs(b[0]-a[0]))*GRAD;d.m=[(a[0]+b[0])/2,(a[1]+b[1])/2,hyp(a[0]-b[0],a[1]-b[1])];if(d.m[2]<30)return null;const f=s-d.a,seite=Math.sign(b[0]-a[0])===d.r||s>84;
-      return{b:Math.abs(f),t:!seite?'Die Leiter lehnt in die andere Richtung.':Math.abs(f)<=2.5?`Fast genau: nur ${Math.abs(f).toFixed(0)}° Unterschied.`:`${Math.abs(f).toFixed(0)}° zu ${f>0?'steil':'flach'}.`+(Math.abs(f)>7?' Halte den Stift wie ein Lineal an die linke Leiter und übertrage die Neigung.':'')}},
+      return{b:Math.abs(f),t:!seite?'Deine Leiter lehnt in die andere Richtung.':Math.abs(f)<=2.5?`Das ist fast genau, du weichst nur um ${Math.abs(f).toFixed(0)}° ab.`:`Deine Leiter ist ${Math.abs(f).toFixed(0)}° zu ${f>0?'steil':'flach'}.`+(Math.abs(f)>7?' Halte den Stift wie ein Lineal an die linke Leiter und übertrage die Neigung.':'')}},
     loes(c,d,W,H){const g=this.geo(d,W,H),l=d.m[2]/2;c.globalAlpha=.8;leiter(c,d.m[0]-d.r*g.c*l,d.m[1]+g.s*l,d.m[0]+d.r*g.c*l,d.m[1]-g.s*l,ROT);c.globalAlpha=1}},
-  mitte:{n:'Mitte',e:' %',m:12,t:'Halbiere das Baguette mit einem Schnitt genau in der Mitte.',neu:()=>({a:zuf(-22,22)/GRAD,l:zuf(.5,.78),v:zuf(-.08,.08),r:wahl([-1,1])}),
+  mitte:{n:'Mitte',e:' %',m:12,t:'Teile das Baguette mit einem Strich genau in der Mitte.',neu:()=>({a:zuf(-22,22)/GRAD,l:zuf(.5,.78),v:zuf(-.08,.08),r:wahl([-1,1])}),
     geo(d,W,H){return{x:W*(.5+d.v),y:H*.5,L:W*d.l,h:Math.min(34,W*.05)}},
     bild(c,d,W,H){const g=this.geo(d,W,H),l=g.L/2,h=g.h;c.save();c.translate(g.x,g.y);c.rotate(d.a);c.scale(d.r,1);c.fillStyle='#e0953c';c.beginPath();c.moveTo(-l,0);c.bezierCurveTo(-l*.9,-h*.7,-l*.5,-h,0,-h);c.bezierCurveTo(l*.6,-h,l*.97,-h*1.05,l,-h*.1);c.bezierCurveTo(l*.97,h,l*.6,h,0,h);c.bezierCurveTo(-l*.5,h,-l*.9,h*.7,-l,0);c.fill();c.strokeStyle='#ffdf9e';c.lineWidth=5;c.lineCap='round';for(const t of[-.62,-.3,.12,.4,.7]){c.beginPath();c.moveTo(l*t-h*.45,h*.4);c.lineTo(l*t+h*.45,-h*.5);c.stroke()}c.restore()},
-    werte(d,p,W,H){const g=this.geo(d,W,H),mx=mittel(p.map(q=>q[0])),my=mittel(p.map(q=>q[1])),f=((mx-g.x)*Math.cos(d.a)+(my-g.y)*Math.sin(d.a))/g.L*100;if(Math.abs(f)>50)return null;return{b:Math.abs(f),t:Math.abs(f)<=1.5?'Zwei gleiche Hälften!':`${Math.abs(f).toFixed(0)} % der Länge zu weit ${f>0?'rechts':'links'}.`}},
+    werte(d,p,W,H){const g=this.geo(d,W,H),mx=mittel(p.map(q=>q[0])),my=mittel(p.map(q=>q[1])),f=((mx-g.x)*Math.cos(d.a)+(my-g.y)*Math.sin(d.a))/g.L*100;if(Math.abs(f)>50)return null;return{b:Math.abs(f),t:Math.abs(f)<=1.5?'Beide Hälften sind gleich lang.':`Dein Schnitt liegt ${Math.abs(f).toFixed(0)} % der Länge zu weit ${f>0?'rechts':'links'}.`}},
     loes(c,d,W,H){const g=this.geo(d,W,H);c.save();c.translate(g.x,g.y);c.rotate(d.a);c.strokeStyle=ROT;c.lineWidth=4;c.setLineDash([8,6]);c.beginPath();c.moveTo(0,-g.h*1.9);c.lineTo(0,g.h*1.9);c.stroke();c.restore()}},
-  laenge:{n:'Länge',e:' %',m:25,t:'Zeichne den Schatten des Leuchtturms vom Punkt aus waagrecht nach rechts, genau so lang, wie der Turm hoch ist.',neu:()=>({h:zuf(.36,.66)}),
+  laenge:{n:'Länge',e:' %',m:25,t:'Zeichne vom blauen Punkt aus einen waagrechten Strich nach rechts, der genauso lang ist, wie der Turm hoch ist.',neu:()=>({h:zuf(.36,.66)}),
     geo(d,W,H){return{x:W*.17,g:H*.8,h:Math.min(H*d.h,W*.9*d.h)}},
     bild(c,d,W,H){const g=this.geo(d,W,H),h=g.h,b=h*.12;boden(c,g.g,W,H);const teil=(a,e,f)=>{const w=t=>b*(1-t*.45);c.fillStyle=f;c.beginPath();c.moveTo(g.x-w(a),g.g-h*a);c.lineTo(g.x-w(e),g.g-h*e);c.lineTo(g.x+w(e),g.g-h*e);c.lineTo(g.x+w(a),g.g-h*a);c.fill()};for(let i=0;i<5;i++)teil(i*.16,(i+1)*.16+.003,i%2?'#fff':ROT);c.strokeStyle=TINTE;c.lineWidth=1.5;c.beginPath();c.moveTo(g.x-b,g.g);c.lineTo(g.x-b*.64,g.g-h*.8);c.moveTo(g.x+b,g.g);c.lineTo(g.x+b*.64,g.g-h*.8);c.stroke();c.fillStyle='#ffc629';c.fillRect(g.x-b*.5,g.g-h*.9,b,h*.1);c.fillStyle=TINTE;c.fillRect(g.x-b*.85,g.g-h*.815,b*1.7,h*.02);c.beginPath();c.moveTo(g.x-b*.75,g.g-h*.9);c.lineTo(g.x,g.g-h);c.lineTo(g.x+b*.75,g.g-h*.9);c.fill();c.fillStyle=BLAU;c.beginPath();c.arc(g.x,g.g+14,6,0,7);c.fill()},
-    werte(d,p,W,H){const g=this.geo(d,W,H),w=Math.max(...p.map(q=>q[0]))-g.x,f=(w/g.h-1)*100;if(w<20)return null;return{b:Math.abs(f),t:Math.abs(f)<=4?`Sehr genau: ${Math.abs(f).toFixed(0)} % Unterschied.`:`${Math.abs(f).toFixed(0)} % zu ${f>0?'lang. Senkrechte Strecken wirken oft länger, als sie sind.':'kurz.'}`}},
+    werte(d,p,W,H){const g=this.geo(d,W,H),w=Math.max(...p.map(q=>q[0]))-g.x,f=(w/g.h-1)*100;if(w<20)return null;return{b:Math.abs(f),t:Math.abs(f)<=4?`Das ist sehr genau, du weichst nur um ${Math.abs(f).toFixed(0)} % ab.`:`Dein Strich ist ${Math.abs(f).toFixed(0)} % zu ${f>0?'lang. Das passiert leicht, weil senkrechte Strecken oft länger wirken, als sie sind.':'kurz.'}`}},
     loes(c,d,W,H){const g=this.geo(d,W,H),b=g.h*.12;c.save();c.globalAlpha=.4;c.fillStyle=ROT;c.beginPath();c.moveTo(g.x,g.g+14-b*.5);c.lineTo(g.x+g.h,g.g+14);c.lineTo(g.x,g.g+14+b*.5);c.fill();c.globalAlpha=1;c.strokeStyle=ROT;c.lineWidth=3;c.beginPath();c.moveTo(g.x+g.h,g.g);c.lineTo(g.x+g.h,g.g+28);c.stroke();c.restore()}},
-  rahmen:{n:'Verhältnis',e:' %',m:30,t:'Zeichne rechts mit einem Strich ein Rechteck, in das die Flasche genau hineinpasst. Die Größe ist frei, nur das Verhältnis von Breite zu Höhe zählt.',neu:()=>({v:zuf(.24,.62),f:wahl(['#6fae9a','#4f7cc4','#d9814f'])}),
+  rahmen:{n:'Verhältnis',e:' %',m:30,t:'Zeichne rechts in einem Zug ein Rechteck, in das die Flasche genau hineinpasst. Es darf größer oder kleiner sein, wenn das Verhältnis von Breite und Höhe stimmt.',neu:()=>({v:zuf(.24,.62),f:wahl(['#6fae9a','#4f7cc4','#d9814f'])}),
     geo(d,W,H){let h=H*.66,b=h*d.v;const k=Math.min(1,W*.36/b);h*=k;b*=k;return{x:W*.25,y:H*.82,h,b}},
     bild(c,d,W,H){const{x,y,h,b}=this.geo(d,W,H);boden(c,y,W,H);c.fillStyle=d.f;c.beginPath();c.moveTo(x-b/2,y);c.lineTo(x-b/2,y-h*.5);c.bezierCurveTo(x-b/2,y-h*.68,x-b*.17,y-h*.66,x-b*.17,y-h*.8);c.lineTo(x-b*.17,y-h*.95);c.lineTo(x-b*.22,y-h*.95);c.lineTo(x-b*.22,y-h);c.lineTo(x+b*.22,y-h);c.lineTo(x+b*.22,y-h*.95);c.lineTo(x+b*.17,y-h*.95);c.lineTo(x+b*.17,y-h*.8);c.bezierCurveTo(x+b*.17,y-h*.66,x+b/2,y-h*.68,x+b/2,y-h*.5);c.lineTo(x+b/2,y);c.fill();c.fillStyle='rgba(255,255,255,.75)';c.fillRect(x-b*.36,y-h*.38,b*.72,h*.2)},
-    werte(d,p){const x=p.map(q=>q[0]),y=p.map(q=>q[1]),w=Math.max(...x)-Math.min(...x),h=Math.max(...y)-Math.min(...y);if(w<25||h<25)return null;d.m=[(Math.max(...x)+Math.min(...x))/2,(Math.max(...y)+Math.min(...y))/2,h];const f=(w/h/d.v-1)*100;return{b:Math.abs(f),t:Math.abs(f)<=6?'Das Verhältnis stimmt.':`Das Rechteck ist ${Math.abs(f).toFixed(0)} % zu ${f>0?'breit':'schmal'}. Miss am Stift ab, wie oft die Breite in die Höhe passt.`}},
+    werte(d,p){const x=p.map(q=>q[0]),y=p.map(q=>q[1]),w=Math.max(...x)-Math.min(...x),h=Math.max(...y)-Math.min(...y);if(w<25||h<25)return null;d.m=[(Math.max(...x)+Math.min(...x))/2,(Math.max(...y)+Math.min(...y))/2,h];const f=(w/h/d.v-1)*100;return{b:Math.abs(f),t:Math.abs(f)<=6?'Das Verhältnis stimmt.':`Das Rechteck ist ${Math.abs(f).toFixed(0)} % zu ${f>0?'breit':'schmal'}. Miss mit dem Stift nach, wie oft die Breite in die Höhe passt.`}},
     loes(c,d){const h=d.m[2],b=h*d.v;c.save();c.strokeStyle=ROT;c.lineWidth=3;c.setLineDash([8,6]);c.strokeRect(d.m[0]-b/2,d.m[1]-h/2,b,h);c.restore()}},
-  ton:{n:'Tonwert',e:' Stufen',m:3,t:'Welches der sieben Felder hat denselben Tonwert wie der Kreis? Tippe es an.',neu:()=>({z:Math.floor(zuf(1,6)),u:wahl([.95,.08])}),
+  ton:{n:'Tonwert',e:' Stufen',m:3,t:'Tippe auf das Feld, das denselben Tonwert hat wie der Kreis.',neu:()=>({z:Math.floor(zuf(1,6)),u:wahl([.95,.08])}),
     g:i=>{const v=Math.round(245-i*34);return`rgb(${v},${v},${v+3})`},
     geo(d,W,H){const b=Math.min(W*.86/7,H*.18);return{b,x:W/2-b*3.5,y:H*.72}},
     bild(c,d,W,H){const v=Math.round(d.u*255);c.fillStyle=`rgb(${v},${v},${v})`;c.fillRect(W*.2,H*.08,W*.6,H*.5);c.strokeStyle='#d9dce8';c.strokeRect(W*.2,H*.08,W*.6,H*.5);c.fillStyle=this.g(d.z);c.beginPath();c.arc(W/2,H*.33,H*.12,0,7);c.fill();const g=this.geo(d,W,H);for(let i=0;i<7;i++){c.fillStyle=this.g(i);c.fillRect(g.x+i*g.b,g.y,g.b-3,g.b*.9)}},
-    werte(d,p,W,H){const g=this.geo(d,W,H),i=Math.floor((mittel(p.map(q=>q[0]))-g.x)/g.b),y=mittel(p.map(q=>q[1]));if(i<0||i>6||y<g.y-20)return null;d.w=i;const f=i-d.z;return{b:Math.abs(f),t:!f?'Genau getroffen.':`${Math.abs(f)} ${Math.abs(f)>1?'Stufen':'Stufe'} zu ${f>0?'dunkel':'hell'}. Ein ${d.u>.5?'heller':'dunkler'} Grund lässt den Kreis ${d.u>.5?'dunkler':'heller'} wirken, als er ist.`}},
+    werte(d,p,W,H){const g=this.geo(d,W,H),i=Math.floor((mittel(p.map(q=>q[0]))-g.x)/g.b),y=mittel(p.map(q=>q[1]));if(i<0||i>6||y<g.y-20)return null;d.w=i;const f=i-d.z;return{b:Math.abs(f),t:!f?'Du hast den Tonwert genau getroffen.':`Dein Feld ist ${Math.abs(f)} ${Math.abs(f)>1?'Stufen':'Stufe'} zu ${f>0?'dunkel':'hell'}. Auf einem ${d.u>.5?'hellen':'dunklen'} Hintergrund wirkt der Kreis ${d.u>.5?'dunkler':'heller'}, als er ist.`}},
     loes(c,d,W,H){const g=this.geo(d,W,H);c.strokeStyle=ROT;c.lineWidth=4;c.strokeRect(g.x+d.z*g.b+2,g.y+2,g.b-7,g.b*.9-4);c.fillStyle=this.g(d.z);c.fillRect(W/2,H*.33,g.x+d.z*g.b+g.b/2-W/2||1,6);c.fillRect(g.x+d.z*g.b+g.b/2-3,H*.33,6,g.y-H*.33)}}
 };
 export function auge(ui,blatt,arten){
@@ -177,9 +182,9 @@ export function auge(ui,blatt,arten){
   return{kontext:'strich',striche:[],werk:'stift',farbe:TINTE,r:-1,res:[],d:null,erg:null,
     start(){this.r=-1;this.res=[];this.naechste()},naechste(){this.r++;this.striche=[];this.erg=null;if(this.r<plan.length)this.d=AUFG[plan[this.r]].neu();this.tafel();blatt.neu()},
     umbruch(){this.striche=[];if(this.erg)this.erg.ohne=1},darf(){return!this.erg&&this.r<plan.length},
-    strich(s){const e=AUFG[plan[this.r]].werte(this.d,s.p,blatt.W,blatt.H);if(!e){this.striche=[];this.tafel('Das ging daneben. Versuch es noch einmal.');blatt.neu();return}this.striche=plan[this.r]==='ton'?[]:[s];this.erg=e;this.res.push({art:plan[this.r],b:e.b});this.tafel();blatt.neu()},
+    strich(s){const e=AUFG[plan[this.r]].werte(this.d,s.p,blatt.W,blatt.H);if(!e){this.striche=[];this.tafel('Die App konnte deinen Strich nicht zuordnen. Versuch es bitte noch einmal.');blatt.neu();return}this.striche=plan[this.r]==='ton'?[]:[s];this.erg=e;this.res.push({art:plan[this.r],b:e.b});this.tafel();blatt.neu()},
     tafel(h=''){const n=plan.length;
-      if(this.r>=n)return ui.zeige({titel:'Dein Augenmaß',text:'Die Balken zeigen deine mittlere Abweichung. Je kürzer der Balken, desto genauer hast du geschätzt.',rueck:'Augenmaß entsteht durch Schätzen und sofortiges Nachprüfen. Auf Papier prüfst du mit dem Stift nach.',knoepfe:[ui.weiter(),['Noch eine Runde',()=>this.start()]]});
+      if(this.r>=n)return ui.zeige({titel:'Dein Augenmaß',text:'Die Balken zeigen, wie weit du im Durchschnitt abgewichen bist. Je kürzer ein Balken ist, desto genauer hast du geschätzt.',marke:'Tipp',rueck:'Dein Augenmaß wird besser, wenn du erst schätzt und danach sofort nachmisst. Auf Papier misst du mit dem Stift.',knoepfe:[ui.weiter(),['Noch eine Runde',()=>this.start()]]});
       ui.zeige({titel:'Augenmaß',text:`Aufgabe ${this.r+1} von ${n}. `+AUFG[plan[this.r]].t,rueck:this.erg?this.erg.t:h,knoepfe:[this.erg&&[this.r+1<n?'Nächste Aufgabe':'Auswertung',()=>this.naechste(),1],!this.erg&&ui.springen()]})},
     unter(c,W,H){if(this.r<plan.length)return AUFG[plan[this.r]].bild(c,this.d,W,H);[...new Set(plan)].forEach((a,i,l)=>{const q=AUFG[a],w=mittel(this.res.filter(x=>x.art===a).map(x=>x.b)),y=H*(.16+i*.78/l.length),b=cl(w/q.m,.02,1)*W*.8;c.fillStyle='#eceff8';c.fillRect(W*.1,y,W*.8,26);c.fillStyle=[ROT,BLAU,GELB,'#6fae5a'][i%4];c.fillRect(W*.1,y,b,26);c.fillStyle=TINTE;c.font='600 18px "Nunito Sans",system-ui,sans-serif';c.fillText(q.n+': '+w.toFixed(q.m<5?1:0).replace('.',',')+q.e,W*.1,y-10)})},
     ueber(c,W,H){if(this.erg&&!this.erg.ohne)AUFG[plan[this.r]].loes(c,this.d,W,H)}
@@ -193,21 +198,29 @@ export const gemisch=t=>{const p=t[0]+t[1]+t[2];if(!p)return'#ffffff';const d=1.
 const lab=h=>{const[r,g,b]=hex(h).map(v=>lin(v/255)),f=t=>t>.008856?Math.cbrt(t):7.787*t+.138,x=f((.4124*r+.3576*g+.1805*b)/.9505),y=f(.2126*r+.7152*g+.0722*b),z=f((.0193*r+.1192*g+.9505*b)/1.089);return[116*y-16,500*(x-y),200*(y-z)]};
 const abstand=(a,b)=>{const p=lab(a),q=lab(b);return hyp(p[0]-q[0],p[1]-q[1],p[2]-q[2])};
 export function mischen(ui,blatt,ziele){
-  return{striche:[],i:0,t:[0,0,0,0],kl:[],rm:'',ok:false,
-    start(){this.i=0;this.leer()},leer(){this.t=[0,0,0,0];this.kl=[];this.ok=false;this.rm='';this.tafel();blatt.neu()},
+  /* Loesungsbeispiel: eine Farbe wird mit Begruendung vorgemischt */
+  const B={ziel:['ein warmes Hellorange',gemisch([4,1,0,3])],s:[
+    ['Ziel ansehen','Das Ziel ist ein warmes Hellorange. Orange entsteht aus Gelb und Rot, deshalb wird Blau hier nicht gebraucht.','Überlege vor dem ersten Tropfen, welche Grundfarben im Ziel stecken und welche nicht.',[0,0,0,0]],
+    ['Mit der hellsten Farbe beginnen','Zuerst kommen vier Tropfen Gelb auf die Palette, weil Gelb die hellste Farbe in der Mischung ist.','Ein Tropfen Rot verändert viel Gelb. Umgekehrt bräuchtest du sehr viel Gelb, um Rot aufzuhellen.',[4,0,0,0]],
+    ['Die kräftigere Farbe zugeben','Danach folgt ein einziger Tropfen Rot. Die Mischung wird sofort orange, ist aber noch zu kräftig.','Gib kräftige Farben immer nur tropfenweise dazu, weil du sie nicht mehr entfernen kannst.',[0,1,0,0]],
+    ['Mit Wasser aufhellen','Drei Tropfen Wasser hellen die Farbe auf, bis sie dem Ziel entspricht.','Im Aquarell nimmst du Wasser statt Weiß, weil dann das helle Papier durchscheint.',[0,0,0,3]]]};
+  return{striche:[],i:0,t:[0,0,0,0],kl:[],rm:'',ok:false,b:0,
+    rezept(){const l=this.t.map((v,k)=>v?`${v} ${v>1?'Teilen':'Teil'} ${[...NAM,'Wasser'][k]}`:'').filter(Boolean);return l.length>1?l.slice(0,-1).join(', ')+' und '+l.at(-1):l[0]},
+    start(){this.i=0;this.b=0;this.leer()},
+    tropfe(){const q=B.s[this.b][3];q.forEach((n,j)=>{for(let k=0;k<n;k++){this.t[j]++;this.kl.push([j,0,0])}})},leer(){this.t=[0,0,0,0];this.kl=[];this.ok=false;this.rm='';this.tafel();blatt.neu()},
     darf(){return false},strich(){},
     tropfen(j,n=1){if(this.ok)return;this.t[j]+=n;this.kl.push([j,zuf(-.5,.5),zuf(-.5,.5)]);const z=ziele[this.i][1],e=abstand(gemisch(this.t),z);
-      if(this.t[0]+this.t[1]+this.t[2]===0)this.rm='';else if(e<9){this.ok=true;this.rm=`Getroffen. Dein Rezept: ${this.t.map((v,k)=>v?`${v} × ${[...NAM,'Wasser'][k]}`:'').filter(Boolean).join(', ')}.`}
-      else{let b=-1,m=e-.4;for(let k=0;k<4;k++){const q=[...this.t];q[k]++;const f=abstand(gemisch(q),z);if(f<m){m=f;b=k}}this.rm=b<0?'Diese Mischung lässt sich kaum noch korrigieren. Wasch den Pinsel aus und überlege: Welche der drei Farben kommt im Ziel nicht vor?':e<20?`Fast getroffen. Es fehlt noch etwas ${[...NAM,'Wasser'][b]}.`:b===3?'Zu kräftig. Mehr Wasser hellt die Farbe auf.':`Mehr ${NAM[b]} bringt dich dem Ziel näher.`}
+      if(this.t[0]+this.t[1]+this.t[2]===0)this.rm='';else if(e<9){this.ok=true;this.rm=`Das ist die richtige Farbe. Dein Rezept besteht aus ${this.rezept()}.`}
+      else{let b=-1,m=e-.4;for(let k=0;k<4;k++){const q=[...this.t];q[k]++;const f=abstand(gemisch(q),z);if(f<m){m=f;b=k}}this.rm=b<0?'Diese Mischung lässt sich kaum noch retten. Wasch den Pinsel aus und überlege, welche der drei Farben im Ziel nicht vorkommt.':e<20?`Du bist nah dran. Es fehlt noch etwas ${[...NAM,'Wasser'][b]}.`:b===3?'Deine Mischung ist noch zu kräftig. Mit mehr Wasser wird sie heller.':`Deine Mischung braucht mehr ${NAM[b]}.`}
       this.tafel();blatt.neu()},
-    tafel(){const n=ziele.length,z=ziele[this.i],tr=neu('div',{className:'mischpult'},...[...NAM,'Wasser'].map((t,j)=>{const b=neu('button',{id:'m'+j,onclick:()=>this.tropfen(j),disabled:this.ok},neu('i'),t);b.firstChild.style.background=[...PF,'#dff1fb'][j];return b}));
-      ui.zeige({titel:'Farben mischen',text:`Farbe ${this.i+1} von ${n}: ${z[0]}. Gib Tropfen für Tropfen auf die Palette, bis dein Farbfleck dem Ziel gleicht. Beginne mit der hellsten Farbe, die du im Ziel erkennst.`,rueck:this.rm,zusatz:[tr],zuerst:true,
+    tafel(){if(this.b>=0){const q=B.s[this.b],l=this.b===B.s.length-1;return ui.zeige({titel:`Beispiel: ${q[0]} (${this.b+1}/${B.s.length})`,text:q[1],marke:'Warum',rueck:q[2],knoepfe:[[l?'Jetzt selbst mischen':'Weiter',()=>{if(l){this.b=-1;this.leer();return}this.b++;this.tropfe();this.tafel();blatt.neu()},1],!l&&['Beispiel überspringen',()=>{this.b=-1;this.leer()}]]})}const n=ziele.length,z=ziele[this.i],tr=neu('div',{className:'mischpult'},...[...NAM,'Wasser'].map((t,j)=>{const b=neu('button',{id:'m'+j,onclick:()=>this.tropfen(j),disabled:this.ok},neu('i'),t);b.firstChild.style.background=[...PF,'#dff1fb'][j];return b}));
+      ui.zeige({titel:'Farben mischen',text:`Mische Farbe ${this.i+1} von ${n}: ${z[0]}. Gib einzelne Tropfen auf die Palette, bis dein Farbfleck so aussieht wie das Ziel. Beginne mit der hellsten Farbe.`,rueck:this.rm,zusatz:[tr],zuerst:true,
         knoepfe:[this.ok&&(this.i+1<n?['Nächste Farbe',()=>{this.i++;this.leer()},1]:ui.weiter()),!this.ok&&['Pinsel auswaschen',()=>this.leer()],!this.ok&&ui.springen()]})},
-    unter(c,W,H){const z=ziele[this.i],f=gemisch(this.t),r=Math.min(W*.3,H*.27),x=W/2,y=H*.5;
+    unter(c,W,H){const z=this.b>=0?B.ziel:ziele[this.i],f=gemisch(this.t),r=Math.min(W*.3,H*.27),x=W/2,y=H*.5;
       c.fillStyle='#fbf8f1';c.beginPath();c.ellipse(x,y,W*.46,H*.44,0,0,7);c.fill();c.strokeStyle='#e4ddcd';c.lineWidth=3;c.stroke();
       const fl=(cx,far,s)=>{wasch(c,far,Array.from({length:44},(_,i)=>{const a=i/44*6.283,q=r*(1+.05*Math.sin(a*3+s)+.04*Math.sin(a*7+s*2));return[cx+q*Math.cos(a),y+q*.94*Math.sin(a)]}),0);c.save();c.fillStyle=far;c.beginPath();for(let i=0;i<=44;i++){const a=i/44*6.283,q=r*(1+.05*Math.sin(a*3+s)+.04*Math.sin(a*7+s*2));c.lineTo(cx+q*Math.cos(a),y+q*.94*Math.sin(a))}c.fill();c.globalCompositeOperation='multiply';c.globalAlpha=.25;c.lineWidth=5;c.strokeStyle=far;c.stroke();c.restore()};
       fl(x-r*.72,z[1],1);if(this.kl.length)fl(x+r*.72,f,3);else{c.setLineDash([7,8]);c.strokeStyle='#b9b6c6';c.lineWidth=2.5;c.beginPath();c.arc(x+r*.72,y,r*.94,0,7);c.stroke();c.setLineDash([])}
-      c.fillStyle=TINTE;c.textAlign='center';c.font='600 17px "Nunito Sans",system-ui,sans-serif';c.fillText('Ziel',x-r*.95,y+r*1.28);c.fillText('Deine Mischung',x+r*.95,y+r*1.28);c.textAlign='start';
+      c.fillStyle=TINTE;c.textAlign='center';c.font='600 17px "Nunito Sans",system-ui,sans-serif';c.fillText('Ziel',x-r*.95,y+r*1.28);c.fillText(this.b>=0?'Mischung':'Deine Mischung',x+r*.95,y+r*1.28);c.textAlign='start';
       this.kl.slice(-40).forEach(([j,a,b],i)=>{c.fillStyle=[...PF,'#cfe8f6'][j];c.beginPath();c.arc(W*.12+(i%20)*W*.04,H*.94+(i>19?14:0)-6,5,0,7);c.fill()})}
   };
 }
@@ -216,5 +229,5 @@ const WER=['Eine Teekanne','Ein Fahrrad','Ein Kaktus','Ein Regenschirm','Ein Paa
 export function frei(ui,blatt,kasten='alles'){
   return{striche:[],tray:kasten,kontext:'frei',darfFest:true,merkbar:true,idee:wahl(WER)+' '+wahl(WIE),
     start(){this.tafel();blatt.neu()},darf(){return true},strich(s){this.striche.push(s);if(this.striche.length===1)this.tafel();blatt.neu()},
-    tafel(){const da=this.striche.length||this.fest;ui.zeige({titel:'Freies Blatt',text:'Dieses Blatt wird nicht ausgewertet. Zeichne ein eigenes Motiv oder nimm den Vorschlag.',marke:'Vorschlag',rueck:this.idee+'.',knoepfe:[da&&ui.weiter(()=>ui.ablegen('Freies Blatt'),'Blatt behalten'),this.striche.length&&['Rückgängig',()=>{this.striche.pop();this.tafel();blatt.neu()}],['Anderer Vorschlag',()=>{this.idee=wahl(WER)+' '+wahl(WIE);this.tafel()}],da&&['Neues Blatt',()=>{this.striche=[];this.fest=null;this.tafel();blatt.neu()}],ui.springen()]})}};
+    tafel(){const da=this.striche.length||this.fest;ui.zeige({titel:'Freies Blatt',text:'Hier kannst du zeichnen, was du möchtest. Die App wertet dieses Blatt nicht aus. Wenn dir nichts einfällt, nimm den Vorschlag.',marke:'Vorschlag',rueck:this.idee+'.',knoepfe:[da&&ui.weiter(()=>ui.ablegen('Freies Blatt'),'Blatt behalten'),this.striche.length&&['Rückgängig',()=>{this.striche.pop();this.tafel();blatt.neu()}],['Anderer Vorschlag',()=>{this.idee=wahl(WER)+' '+wahl(WIE);this.tafel()}],da&&['Neues Blatt',()=>{this.striche=[];this.fest=null;this.tafel();blatt.neu()}],ui.springen()]})}};
 }
